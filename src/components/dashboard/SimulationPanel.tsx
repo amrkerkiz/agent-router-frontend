@@ -1,0 +1,161 @@
+import { useState } from "react";
+import { Play, ChevronDown, ChevronUp } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
+import { useSimulations } from "@/hooks/useSimulations";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useQueryClient } from "@tanstack/react-query";
+
+export function SimulationPanel() {
+  const { data, isLoading } = useSimulations();
+  const queryClient = useQueryClient();
+  const [s1Open, setS1Open] = useState(true);
+  const [s2Open, setS2Open] = useState(true);
+
+  if (isLoading || !data) {
+    return (
+      <section className="space-y-4">
+        <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Scaling Simulations</h2>
+        <Skeleton className="h-48 w-full" />
+      </section>
+    );
+  }
+
+  const { stage1, stage2 } = data;
+
+  const handleRerun = () => queryClient.invalidateQueries({ queryKey: ["simulations"] });
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Scaling Simulations</h2>
+
+      {/* Stage 1 */}
+      <Collapsible open={s1Open} onOpenChange={setS1Open}>
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <CardTitle className="text-base">{stage1.name}</CardTitle>
+                <Badge className={stage1.passed ? "bg-status-healthy text-status-healthy-foreground" : "bg-status-critical text-status-critical-foreground"}>
+                  {stage1.passed ? "PASS" : "FAIL"}
+                </Badge>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground font-mono">{new Date(stage1.runAt).toLocaleString()}</span>
+                <Button variant="ghost" size="sm" onClick={handleRerun}><Play className="h-3.5 w-3.5" /></Button>
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    {s1Open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </Button>
+                </CollapsibleTrigger>
+              </div>
+            </div>
+          </CardHeader>
+          <CollapsibleContent>
+            <CardContent className="pt-0 space-y-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <span className="text-xs text-muted-foreground">RPS Achieved</span>
+                  <p className="text-lg font-mono font-bold tabular-nums">{stage1.rpsAchieved} <span className="text-xs font-normal text-muted-foreground">/ {stage1.rpsTarget}</span></p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">WAL Size</span>
+                  <p className="text-lg font-mono font-bold tabular-nums">{stage1.walSizeMb} <span className="text-xs font-normal text-muted-foreground">MB</span></p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Achievement</span>
+                  <p className="text-lg font-mono font-bold tabular-nums">{Math.round((stage1.rpsAchieved / stage1.rpsTarget) * 100)}%</p>
+                </div>
+              </div>
+              <ChartContainer config={{ latency: { label: "Latency (ms)", color: "hsl(var(--status-info))" } }} className="h-[180px]">
+                <BarChart data={stage1.latencies}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="label" className="text-xs" />
+                  <YAxis className="text-xs" />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="value" fill="hsl(var(--status-info))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ChartContainer>
+              <p className="text-xs text-muted-foreground">
+                SQLite handled {stage1.rpsAchieved} RPS ({Math.round((stage1.rpsAchieved / stage1.rpsTarget) * 100)}% of target).
+                p99 latency at {stage1.latencies.find(l => l.label === "p99")?.value}ms — acceptable for current load.
+              </p>
+            </CardContent>
+          </CollapsibleContent>
+        </Card>
+      </Collapsible>
+
+      {/* Stage 2 */}
+      <Collapsible open={s2Open} onOpenChange={setS2Open}>
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <CardTitle className="text-base">{stage2.name}</CardTitle>
+                <Badge className={stage2.passed ? "bg-status-healthy text-status-healthy-foreground" : "bg-status-critical text-status-critical-foreground"}>
+                  {stage2.passed ? "PASS" : "FAIL"}
+                </Badge>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground font-mono">{new Date(stage2.runAt).toLocaleString()}</span>
+                <Button variant="ghost" size="sm" onClick={handleRerun}><Play className="h-3.5 w-3.5" /></Button>
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    {s2Open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </Button>
+                </CollapsibleTrigger>
+              </div>
+            </div>
+          </CardHeader>
+          <CollapsibleContent>
+            <CardContent className="pt-0 space-y-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <span className="text-xs text-muted-foreground">Miss Rate Ratio</span>
+                  <p className="text-lg font-mono font-bold tabular-nums">{stage2.missRateRatio}x</p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Single Cache Hit</span>
+                  <p className="text-lg font-mono font-bold tabular-nums">{Math.round(stage2.singleCacheHitRate * 100)}%</p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Multi-Worker Hit</span>
+                  <p className="text-lg font-mono font-bold tabular-nums">{Math.round(stage2.multiWorkerHitRate * 100)}%</p>
+                </div>
+              </div>
+              <ChartContainer
+                config={{
+                  single: { label: "Single Cache", color: "hsl(var(--status-info))" },
+                  multi: { label: "Multi-Worker", color: "hsl(var(--status-warning))" },
+                }}
+                className="h-[180px]"
+              >
+                <BarChart
+                  data={[
+                    { metric: "Hit Rate", single: Math.round(stage2.singleCacheHitRate * 100), multi: Math.round(stage2.multiWorkerHitRate * 100) },
+                    { metric: "Miss Rate", single: Math.round(stage2.singleCacheMissRate * 100), multi: Math.round(stage2.multiWorkerMissRate * 100) },
+                  ]}
+                >
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="metric" className="text-xs" />
+                  <YAxis className="text-xs" />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="single" fill="hsl(var(--status-info))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="multi" fill="hsl(var(--status-warning))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ChartContainer>
+              <p className="text-xs text-muted-foreground">
+                Multi-worker miss rate is {stage2.missRateRatio}x single-cache — within acceptable threshold (&lt;2x).
+                Consider Redis-backed cache when scaling beyond 4 workers.
+              </p>
+            </CardContent>
+          </CollapsibleContent>
+        </Card>
+      </Collapsible>
+    </section>
+  );
+}

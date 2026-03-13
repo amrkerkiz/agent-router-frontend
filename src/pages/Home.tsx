@@ -14,9 +14,7 @@ export default function Home() {
   const handleSubmit = useCallback(
     (task: string) => {
       mutation.mutate(task, {
-        onSuccess: (data) => {
-          setResults((prev) => [data, ...prev]);
-        },
+        onSuccess: (data) => setResults((prev) => [data, ...prev]),
       });
     },
     [mutation]
@@ -26,23 +24,19 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <HomeHeader />
 
-      {/* Hero / Prompt Section */}
       <section className="container max-w-3xl py-16 space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Agent Router
+            Adaptive Complexity Router
           </h1>
-          <p className="text-muted-foreground text-sm">
-            Route any task to the best agent in real time. Type a message to see the routing decision.
+          <p className="text-muted-foreground text-sm max-w-xl mx-auto">
+            Route any task to the right model tier based on complexity. Simple tasks go to fast, cheap models.
+            Complex multi-step tasks get decomposed and each sub-task is dispatched to the appropriate tier.
           </p>
         </div>
-        <PromptInput
-          onSubmit={handleSubmit}
-          isLoading={mutation.isPending}
-        />
+        <PromptInput onSubmit={handleSubmit} isLoading={mutation.isPending} />
       </section>
 
-      {/* Results Section */}
       <section className="container max-w-3xl pb-16">
         <RoutingResultsList results={results} />
       </section>

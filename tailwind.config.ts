@@ -59,6 +59,16 @@ export default {
           planned: "hsl(var(--status-planned))",
           "planned-foreground": "hsl(var(--status-planned-foreground))",
         },
+        tier: {
+          low: "hsl(var(--tier-low))",
+          "low-foreground": "hsl(var(--tier-low-foreground))",
+          medium: "hsl(var(--tier-medium))",
+          "medium-foreground": "hsl(var(--tier-medium-foreground))",
+          high: "hsl(var(--tier-high))",
+          "high-foreground": "hsl(var(--tier-high-foreground))",
+          critical: "hsl(var(--tier-critical))",
+          "critical-foreground": "hsl(var(--tier-critical-foreground))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

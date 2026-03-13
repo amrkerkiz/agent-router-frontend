@@ -115,6 +115,15 @@ All colors MUST be HSL.
     --status-planned: 250 50% 60%;
     --status-planned-foreground: 250 50% 98%;
 
+    --tier-low: 160 84% 39%;
+    --tier-low-foreground: 160 84% 98%;
+    --tier-medium: 199 89% 48%;
+    --tier-medium-foreground: 199 89% 98%;
+    --tier-high: 38 92% 50%;
+    --tier-high-foreground: 38 92% 10%;
+    --tier-critical: 0 62% 50%;
+    --tier-critical-foreground: 0 0% 100%;
+
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;

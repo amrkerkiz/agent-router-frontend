@@ -3,11 +3,12 @@ import { ArrowUp, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const suggestions = [
-  "How do I reset my password?",
-  "I need help with billing",
-  "GDPR data deletion request",
-  "My API keeps returning error 500",
-  "Book a demo for enterprise plan",
+  "Translate this sentence to French",
+  "Summarize our Q3 earnings report",
+  "Build a full-stack app with auth and payments",
+  "Analyze quarterly financials and generate strategic recommendations",
+  "What is the capital of France?",
+  "Research competitor pricing and write a comparison report",
 ];
 
 interface PromptInputProps {
@@ -25,24 +26,16 @@ export function PromptInput({ onSubmit, isLoading, onStop }: PromptInputProps) {
     if (!trimmed || isLoading) return;
     onSubmit(trimmed);
     setValue("");
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-    }
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
   }, [value, isLoading, onSubmit]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
-    }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
   };
 
   const handleInput = () => {
     const el = textareaRef.current;
-    if (el) {
-      el.style.height = "auto";
-      el.style.height = Math.min(el.scrollHeight, 200) + "px";
-    }
+    if (el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 200) + "px"; }
   };
 
   return (
@@ -51,46 +44,29 @@ export function PromptInput({ onSubmit, isLoading, onStop }: PromptInputProps) {
         <textarea
           ref={textareaRef}
           value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            handleInput();
-          }}
+          onChange={(e) => { setValue(e.target.value); handleInput(); }}
           onKeyDown={handleKeyDown}
-          placeholder="Describe a task to route to an agent…"
+          placeholder="Describe a task — we'll route it to the right model…"
           rows={1}
           className="flex-1 resize-none bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none min-h-[44px] max-h-[200px]"
         />
         <div className="p-2">
           {isLoading ? (
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={onStop}
-              className="h-8 w-8 rounded-lg"
-            >
+            <Button size="icon" variant="ghost" onClick={onStop} className="h-8 w-8 rounded-lg">
               <Square className="h-4 w-4" />
             </Button>
           ) : (
-            <Button
-              size="icon"
-              onClick={handleSubmit}
-              disabled={!value.trim()}
-              className="h-8 w-8 rounded-lg"
-            >
+            <Button size="icon" onClick={handleSubmit} disabled={!value.trim()} className="h-8 w-8 rounded-lg">
               <ArrowUp className="h-4 w-4" />
             </Button>
           )}
         </div>
       </div>
-
       <div className="flex flex-wrap gap-2">
         {suggestions.map((s) => (
           <button
             key={s}
-            onClick={() => {
-              setValue(s);
-              textareaRef.current?.focus();
-            }}
+            onClick={() => { setValue(s); textareaRef.current?.focus(); }}
             className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             {s}

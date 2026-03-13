@@ -1,4 +1,6 @@
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { ProductOverview } from "@/components/dashboard/ProductOverview";
+import { ScalingStages } from "@/components/dashboard/ScalingStages";
 import { StatusHero } from "@/components/dashboard/StatusHero";
 import { SimulationPanel } from "@/components/dashboard/SimulationPanel";
 import { ScalingRoadmap } from "@/components/dashboard/ScalingRoadmap";
@@ -10,6 +12,8 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <DashboardHeader />
       <main className="container py-6 space-y-8">
+        <ProductOverview />
+        <ScalingStages />
         <StatusHero />
         <SimulationPanel />
         <ScalingRoadmap />

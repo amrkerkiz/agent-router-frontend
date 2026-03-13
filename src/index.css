@@ -94,6 +94,18 @@ All colors MUST be HSL.
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+
+    --status-healthy: 160 84% 39%;
+    --status-healthy-foreground: 160 84% 98%;
+    --status-warning: 38 92% 50%;
+    --status-warning-foreground: 38 92% 10%;
+    --status-critical: 0 62% 50%;
+    --status-critical-foreground: 0 0% 100%;
+    --status-info: 199 89% 48%;
+    --status-info-foreground: 199 89% 98%;
+    --status-planned: 250 50% 60%;
+    --status-planned-foreground: 250 50% 98%;
+
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;

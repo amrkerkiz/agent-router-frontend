@@ -1,4 +1,5 @@
-import { RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
+import { RefreshCw, Play } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,13 +19,14 @@ export function DashboardHeader() {
   };
 
   const isAlive = health?.status === "alive";
-  const isReady = readiness?.status === "ok";
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center justify-between">
         <div className="flex items-center gap-4">
-          <h1 className="text-lg font-semibold tracking-tight">Agent Router</h1>
+          <Link to="/scaling" className="text-lg font-semibold tracking-tight text-foreground">
+            Scaling Playbook
+          </Link>
           <div className="flex items-center gap-2">
             <Badge
               variant="outline"
@@ -39,24 +41,10 @@ export function DashboardHeader() {
             </Badge>
             {readiness && (
               <>
-                <Badge
-                  variant="outline"
-                  className={
-                    readiness.components.embedding.status === "ok"
-                      ? "border-status-healthy/50 text-status-healthy"
-                      : "border-status-critical/50 text-status-critical"
-                  }
-                >
+                <Badge variant="outline" className={readiness.components.embedding.status === "ok" ? "border-status-healthy/50 text-status-healthy" : "border-status-critical/50 text-status-critical"}>
                   Embedding: {readiness.components.embedding.provider}
                 </Badge>
-                <Badge
-                  variant="outline"
-                  className={
-                    readiness.components.database.status === "ok"
-                      ? "border-status-healthy/50 text-status-healthy"
-                      : "border-status-critical/50 text-status-critical"
-                  }
-                >
+                <Badge variant="outline" className={readiness.components.database.status === "ok" ? "border-status-healthy/50 text-status-healthy" : "border-status-critical/50 text-status-critical"}>
                   DB: {readiness.components.database.status}
                 </Badge>
               </>
@@ -64,9 +52,11 @@ export function DashboardHeader() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-muted-foreground font-mono">
-            {lastRefresh.toLocaleTimeString()}
-          </span>
+          <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Play className="h-4 w-4" />
+            Demo
+          </Link>
+          <span className="text-xs text-muted-foreground font-mono">{lastRefresh.toLocaleTimeString()}</span>
           <Button variant="outline" size="sm" onClick={handleRefreshAll}>
             <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
             Refresh

@@ -10,7 +10,7 @@ export function RoutingResultsList({ results }: RoutingResultsListProps) {
     return (
       <div className="text-center py-16 text-muted-foreground">
         <p className="text-sm">No routing decisions yet.</p>
-        <p className="text-xs mt-1">Type a task above to see how the agent router handles it.</p>
+        <p className="text-xs mt-1">Type a task above to see which model tier handles it — and why.</p>
       </div>
     );
   }

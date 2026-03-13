@@ -5,6 +5,23 @@ export type RuleType = "keyword_match" | "regex_match" | "metadata_equals" | "ta
 export type RuleEffect = "exclusive" | "prepend";
 export type OutcomeEnum = "success" | "failure" | "escalated" | "skipped";
 
+// Complexity-based routing types
+export type ComplexityTier = "low" | "medium" | "high" | "critical";
+
+export interface ModelAssignment {
+  model_id: string;
+  model_name: string;
+  tier: ComplexityTier;
+  cost_per_1k_tokens: number;
+}
+
+export interface SubTask {
+  description: string;
+  complexity_tier: ComplexityTier;
+  assigned_model: ModelAssignment;
+  estimated_tokens: number;
+}
+
 // GET /healthz
 export interface HealthResponse {
   status: "alive";
@@ -59,6 +76,12 @@ export interface RouteResponse {
   cache_hit: boolean;
   primary: RoutingCandidate;
   alternatives: RoutingCandidate[];
+  // Complexity routing extensions
+  complexity_score: number;
+  complexity_tier: ComplexityTier;
+  assigned_model: ModelAssignment;
+  sub_tasks?: SubTask[];
+  estimated_cost_usd: number;
 }
 
 // POST /feedback
@@ -95,7 +118,7 @@ export interface RoutingRule {
   priority: number;
 }
 
-// Dashboard-specific types (not from API, but for UI state)
+// Dashboard-specific types
 export type ScalingStatus = "Stable" | "Near Limit" | "Bottleneck" | "Scaled" | "Planned";
 
 export interface ScalingArea {
@@ -134,4 +157,23 @@ export interface PrometheusKPIs {
   cacheHitRate: number;
   feedbackQueueDepth: number;
   dominantStrategy: RoutingStrategy;
+}
+
+// Scaling playbook types
+export interface ScalingStage {
+  stage: number;
+  name: string;
+  dau: string;
+  rps: string;
+  constraint: string;
+  architectureResponse: string;
+  measuredResult: string;
+  littleLaw: {
+    lambda: number;
+    w_ms: number;
+    l: number;
+    workers: number;
+    explanation: string;
+  };
+  status: "measured" | "projected" | "theoretical";
 }

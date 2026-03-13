@@ -1,0 +1,64 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { useSimulations } from "@/hooks/useSimulations";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { ScalingStatus } from "@/types/api";
+
+const statusStyles: Record<ScalingStatus, string> = {
+  Stable: "border-l-status-healthy bg-status-healthy/5",
+  "Near Limit": "border-l-status-warning bg-status-warning/5",
+  Bottleneck: "border-l-status-critical bg-status-critical/5",
+  Scaled: "border-l-status-info bg-status-info/5",
+  Planned: "border-l-status-planned bg-status-planned/5",
+};
+
+const badgeStyles: Record<ScalingStatus, string> = {
+  Stable: "bg-status-healthy/15 text-status-healthy border-status-healthy/30",
+  "Near Limit": "bg-status-warning/15 text-status-warning border-status-warning/30",
+  Bottleneck: "bg-status-critical/15 text-status-critical border-status-critical/30",
+  Scaled: "bg-status-info/15 text-status-info border-status-info/30",
+  Planned: "bg-status-planned/15 text-status-planned border-status-planned/30",
+};
+
+export function ScalingRoadmap() {
+  const { data, isLoading } = useSimulations();
+
+  if (isLoading || !data) {
+    return (
+      <section className="space-y-4">
+        <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Scaling Coverage</h2>
+        {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Scaling Coverage</h2>
+      <div className="space-y-2">
+        {data.scalingAreas.map((area) => (
+          <Card key={area.name} className={`border-l-4 ${statusStyles[area.status]}`}>
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-medium text-sm">{area.name}</span>
+                    <Badge variant="outline" className={badgeStyles[area.status]}>
+                      {area.status}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground font-mono">{Math.round(area.confidence * 100)}%</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{area.evidence}</p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Next</span>
+                  <p className="text-xs text-foreground max-w-[200px]">{area.nextAction}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </section>
+  );
+}

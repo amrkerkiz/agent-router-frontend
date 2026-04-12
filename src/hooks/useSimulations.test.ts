@@ -44,6 +44,7 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage1.passed).toBe(true);
     expect(data.stage1.rpsAchieved).toBe(25.1);
     expect(data.stage1.rpsTarget).toBe(25.1);
+    expect(data.scalingAreas[0].nextAction).toBe("Rerun the mock throughput ramp.");
   });
 
   it("maps cache isolation evidence instead of falling back to mock dates", () => {
@@ -75,6 +76,7 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage2.singleCacheHitRate).toBe(0.9398);
     expect(data.stage2.multiWorkerHitRate).toBe(0.8609);
     expect(data.stage2.missRateRatio).toBe(2.3106);
+    expect(data.scalingAreas[0].nextAction).toBe("Rerun the cache-isolation proof.");
   });
 
   it("does not fabricate current run times for missing cache evidence", () => {
@@ -93,5 +95,6 @@ describe("mapEvidenceToSimulationData", () => {
 
     expect(data.stage2.status).toBe("missing");
     expect(data.stage2.runAt).toBeNull();
+    expect(data.scalingAreas[0].nextAction).toBe("Add simulations/results/stage2_cache_isolation.json.");
   });
 });

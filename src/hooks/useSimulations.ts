@@ -22,6 +22,30 @@ function evidenceStatusToScalingStatus(item: ScalingEvidenceItem): ScalingArea["
   return "Stable";
 }
 
+function evidenceNextAction(item: ScalingEvidenceItem): string {
+  if (item.status === "missing") {
+    return `Add ${item.source_file}.`;
+  }
+  if (!item.stale) {
+    return `Review ${item.source_file}.`;
+  }
+
+  switch (item.id) {
+    case "throughput-mock":
+      return "Rerun the mock throughput ramp.";
+    case "cache-isolation":
+      return "Rerun the cache-isolation proof.";
+    case "learning-mock":
+      return "Rerun the mock learning verification.";
+    case "learning-onnx":
+      return "Rerun the ONNX learning verification.";
+    case "redis-postgres":
+      return "Rerun the Redis/Postgres ramp.";
+    default:
+      return `Refresh ${item.source_file}.`;
+  }
+}
+
 export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): SimulationData {
   const throughputItem = items.find((item) => item.source_file === "load_ramp_summary.json");
   const cacheItem = items.find((item) => item.id === "cache-isolation");
@@ -94,7 +118,7 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
           status: evidenceStatusToScalingStatus(item),
           confidence: item.stale ? 0.6 : 0.9,
           evidence: item.interpretation,
-          nextAction: item.stale ? "Refresh the benchmark artifact." : `Review ${item.source_file}`,
+          nextAction: evidenceNextAction(item),
         }))
       : mockScalingAreas,
   };

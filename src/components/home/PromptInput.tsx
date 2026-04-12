@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, KeyboardEvent } from "react";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, Loader2, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const suggestions = [
@@ -46,7 +46,7 @@ export function PromptInput({ onSubmit, isLoading, onStop }: PromptInputProps) {
 
   return (
     <div className="w-full space-y-3">
-      <div className="relative flex items-end rounded-xl border border-border bg-card shadow-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ring-offset-background transition-shadow">
+      <div className="relative flex items-end rounded-lg border border-border bg-card shadow-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ring-offset-background transition-shadow">
         <textarea
           ref={textareaRef}
           value={value}
@@ -61,7 +61,7 @@ export function PromptInput({ onSubmit, isLoading, onStop }: PromptInputProps) {
           className="flex-1 resize-none bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none min-h-[44px] max-h-[200px]"
         />
         <div className="p-2">
-          {isLoading ? (
+          {isLoading && onStop ? (
             <Button
               size="icon"
               variant="ghost"
@@ -75,11 +75,11 @@ export function PromptInput({ onSubmit, isLoading, onStop }: PromptInputProps) {
             <Button
               size="icon"
               onClick={handleSubmit}
-              disabled={!value.trim()}
+              disabled={isLoading || !value.trim()}
               className="h-8 w-8 rounded-lg"
-              aria-label="Route task"
+              aria-label={isLoading ? "Routing task" : "Route task"}
             >
-              <ArrowUp className="h-4 w-4" />
+              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
             </Button>
           )}
         </div>
@@ -93,7 +93,7 @@ export function PromptInput({ onSubmit, isLoading, onStop }: PromptInputProps) {
               setValue(s);
               textareaRef.current?.focus();
             }}
-            className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             {s}
           </button>

@@ -11,10 +11,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ScalingEvidenceItem } from "@/types/api";
 
-function percent(part: number, whole: number): number {
-  return whole > 0 ? Math.round((part / whole) * 100) : 0;
-}
-
 function formatNumber(value: number, maximumFractionDigits = 1): string {
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits,
@@ -65,12 +61,10 @@ export function SimulationPanel() {
   }
 
   const { stage1, stage2 } = data;
-  const stage1Achievement = percent(stage1.rpsAchieved, stage1.rpsTarget);
-  const p99Latency = stage1.latencies.find((latency) => latency.label === "p99")?.value ?? 0;
   const stage1Rps = formatNumber(stage1.rpsAchieved);
-  const stage1Target = formatNumber(stage1.rpsTarget);
-  const stage1WalSize = formatNumber(stage1.walSizeMb);
-  const p99LatencyText = formatNumber(p99Latency);
+  const routeP95LatencyText = formatNumber(stage1.routeP95Ms);
+  const httpP95LatencyText = formatNumber(stage1.httpP95Ms);
+  const maxQueueDepthText = formatNumber(stage1.maxQueueDepth);
   const missRateRatio = formatRatio(stage2.missRateRatio);
   const stage1Badge = simulationBadge(stage1.status, stage1.passed);
   const stage2Badge = simulationBadge(stage2.status, stage2.passed);
@@ -120,24 +114,16 @@ export function SimulationPanel() {
                 <>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div>
-                      <span className="text-xs text-muted-foreground">RPS Achieved</span>
-                      <p className="text-lg font-mono font-bold tabular-nums">
-                        {stage1Rps}{" "}
-                        <span className="text-xs font-normal text-muted-foreground">
-                          / {stage1Target}
-                        </span>
-                      </p>
+                      <span className="text-xs text-muted-foreground">Healthy RPS</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">{stage1Rps}</p>
                     </div>
                     <div>
-                      <span className="text-xs text-muted-foreground">WAL Size</span>
-                      <p className="text-lg font-mono font-bold tabular-nums">
-                        {stage1WalSize}{" "}
-                        <span className="text-xs font-normal text-muted-foreground">MB</span>
-                      </p>
+                      <span className="text-xs text-muted-foreground">Healthy Stage</span>
+                      <p className="break-words text-lg font-mono font-bold tabular-nums">{stage1.stageName}</p>
                     </div>
                     <div>
-                      <span className="text-xs text-muted-foreground">Achievement</span>
-                      <p className="text-lg font-mono font-bold tabular-nums">{stage1Achievement}%</p>
+                      <span className="text-xs text-muted-foreground">Queue Peak</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">{maxQueueDepthText}</p>
                     </div>
                   </div>
                   <ChartContainer
@@ -153,8 +139,8 @@ export function SimulationPanel() {
                     </BarChart>
                   </ChartContainer>
                   <p className="text-xs text-muted-foreground">
-                    SQLite handled {stage1Rps} RPS ({stage1Achievement}% of target). p99 latency
-                    at {p99LatencyText}ms, acceptable for current load.
+                    Latest ramp handled {stage1Rps} RPS with HTTP p95 at {httpP95LatencyText}ms
+                    and route p95 at {routeP95LatencyText}ms.
                   </p>
                 </>
               ) : (

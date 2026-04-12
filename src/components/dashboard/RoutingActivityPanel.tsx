@@ -269,7 +269,7 @@ export function RoutingActivityPanel() {
                 ) : (
                   <TableRow>
                     <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
-                      Route a few tasks from the demo page to populate local activity history.
+                      Route a few tasks from the router page to populate local activity history.
                     </TableCell>
                   </TableRow>
                 )}

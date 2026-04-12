@@ -10,7 +10,6 @@ interface SimulationData {
 
 const evidenceDisplayTitles: Record<string, string> = {
   "throughput-mock": "Throughput Ramp",
-  "learning-mock": "Learning Verification",
 };
 
 function evidenceTitle(item: ScalingEvidenceItem | undefined, fallback: string): string {
@@ -59,9 +58,11 @@ function pendingStage1(item?: ScalingEvidenceItem): SimulationStage1 {
     status: "missing",
     passed: false,
     hasCurrentEvidence: false,
+    stageName: "Not included",
     rpsAchieved: 0,
-    rpsTarget: 0,
-    walSizeMb: 0,
+    httpP95Ms: 0,
+    routeP95Ms: 0,
+    maxQueueDepth: 0,
     latencies: [],
   };
 }
@@ -107,6 +108,12 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
   const throughputRps = Number(
     throughputSummary.highest_healthy_rps ?? throughputStage?.measured?.achieved_rps ?? 0,
   );
+  const throughputStageName = String(
+    throughputSummary.highest_healthy_stage ?? throughputStage?.stage_name ?? "Latest ramp",
+  );
+  const httpP95Ms = Number(throughputStage?.measured?.http_p95_ms ?? 0);
+  const routeP95Ms = Number(throughputStage?.measured?.route_p95_ms ?? 0);
+  const maxQueueDepth = Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0);
   const cacheSummary = (currentCacheItem?.summary ?? {}) as {
     passed?: boolean;
     metrics?: {
@@ -126,14 +133,14 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
           status: currentThroughputItem.status,
           passed: throughputRps > 0,
           hasCurrentEvidence: true,
+          stageName: throughputStageName,
           rpsAchieved: throughputRps,
-          rpsTarget: throughputRps,
-          walSizeMb: Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0),
+          httpP95Ms,
+          routeP95Ms,
+          maxQueueDepth,
           latencies: [
-            { label: "p50", value: 0 },
-            { label: "p95", value: Number(throughputStage?.measured?.http_p95_ms ?? 0) },
-            { label: "p99", value: Number(throughputStage?.measured?.route_p95_ms ?? 0) },
-            { label: "max", value: Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0) },
+            { label: "HTTP p95", value: httpP95Ms },
+            { label: "Route p95", value: routeP95Ms },
           ],
         }
       : pendingStage1(throughputItem),
@@ -154,7 +161,7 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
       ? currentScalingItems.map((item) => ({
           name: evidenceTitle(item, "Scaling Evidence"),
           status: evidenceStatusToScalingStatus(item),
-          confidence: 0.9,
+          confidence: null,
           evidence: evidenceText(item),
           nextAction: evidenceNextAction(item),
         }))

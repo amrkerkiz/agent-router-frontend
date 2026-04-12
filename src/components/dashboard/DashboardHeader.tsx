@@ -8,7 +8,7 @@ import { useHealthStatus } from "@/hooks/useHealthStatus";
 
 function formatBackendLabel(value: string): string {
   if (value === "mock") {
-    return "local demo";
+    return "local embedder";
   }
   return value.replace(/_/g, " ");
 }
@@ -87,7 +87,7 @@ export function DashboardHeader() {
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <Play className="h-4 w-4" />
-            Demo
+            Try Router
           </Link>
           <span className="text-xs text-muted-foreground">Live backend data</span>
           <Button variant="outline" size="sm" onClick={handleRefreshAll}>

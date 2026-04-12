@@ -12,7 +12,7 @@ export type RuleEffect = "exclusive" | "prepend";
 export type OutcomeEnum = "success" | "failure" | "escalated" | "skipped";
 export type ComponentStatus = "ok" | "starting" | "error";
 
-// Demo route fixture types used by local fallback data.
+// Legacy route fixture types used by local fallback data.
 export type ComplexityTier = "low" | "medium" | "high" | "critical";
 
 export interface ModelAssignment {
@@ -255,9 +255,11 @@ export interface SimulationStage1 {
   status: ScalingEvidenceItem["status"];
   passed: boolean;
   hasCurrentEvidence: boolean;
+  stageName: string;
   rpsAchieved: number;
-  rpsTarget: number;
-  walSizeMb: number;
+  httpP95Ms: number;
+  routeP95Ms: number;
+  maxQueueDepth: number;
   latencies: { label: string; value: number }[];
 }
 

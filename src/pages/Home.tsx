@@ -25,7 +25,7 @@ export default function Home() {
       <section className="container max-w-3xl py-16 space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Agent Router Demo
+            Agent Router
           </h1>
           <p className="text-muted-foreground text-sm max-w-xl mx-auto">
             Send a task to the live backend and inspect the chosen agent, routing strategy,

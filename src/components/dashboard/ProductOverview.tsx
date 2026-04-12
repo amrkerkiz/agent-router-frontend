@@ -18,7 +18,7 @@ export function ProductOverview() {
         <p className="text-sm text-muted-foreground">
           Routes incoming tasks to the best agent using rules, semantic similarity, and a
           feedback-trained bandit. This dashboard reads from the running backend, so health,
-          routing activity, and scaling evidence stay tied to the service you are testing.
+          routing activity, and scaling metrics stay tied to the live service.
         </p>
 
         <div className="flex items-center justify-between gap-1 py-4 overflow-x-auto">
@@ -37,7 +37,7 @@ export function ProductOverview() {
 
         <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3">
           <div className="text-center">
-            <p className="text-2xl font-bold text-foreground">6</p>
+            <p className="text-2xl font-bold text-foreground">API</p>
             <p className="text-xs text-muted-foreground">Live backend endpoints powering this UI</p>
           </div>
           <div className="text-center">

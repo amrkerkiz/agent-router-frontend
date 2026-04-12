@@ -11,6 +11,19 @@ function formatLabel(value: string): string {
   return value.replace(/_/g, " ");
 }
 
+const strategyLabels: Record<string, string> = {
+  combined: "Balanced routing",
+  semantic_only: "Semantic match",
+  bandit_only: "Learning signal",
+  rule_exclusive: "Policy match",
+  rule_prepend: "Policy boost",
+  cache_hit: "Cached route",
+};
+
+function formatStrategyName(value: string): string {
+  return strategyLabels[value] ?? formatLabel(value);
+}
+
 function formatModelName(value: string): string {
   if (/claude.*haiku/i.test(value)) {
     return "Claude Haiku";
@@ -44,7 +57,7 @@ export function StatusHero() {
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Live Metrics</h2>
         <Card>
           <CardContent className="p-4 text-sm text-muted-foreground">
-            Metrics are unavailable right now. Start the backend and refresh this page.
+            Metrics are unavailable right now. Refresh again once the service is available.
           </CardContent>
         </Card>
       </section>
@@ -88,8 +101,10 @@ export function StatusHero() {
       color: kpis.feedbackQueueDepth > 20 ? "text-status-warning" : "text-muted-foreground",
     },
     {
-      label: kpis.topAdvisoryModel ? "Top Model" : "Strategy",
-      value: kpis.topAdvisoryModel ? formatModelName(kpis.topAdvisoryModel) : formatLabel(kpis.dominantStrategy),
+      label: kpis.topAdvisoryModel ? "Most Used Model" : "Routing Mode",
+      value: kpis.topAdvisoryModel
+        ? formatModelName(kpis.topAdvisoryModel)
+        : formatStrategyName(kpis.dominantStrategy),
       unit: "",
       icon: BarChart3,
       color: "text-primary",

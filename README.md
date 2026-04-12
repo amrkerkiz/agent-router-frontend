@@ -34,6 +34,21 @@ Available settings:
 - `AGENT_ROUTER_PROXY_TARGET`
   Default: `http://127.0.0.1:3721`
 
+For production static hosting, set `VITE_AGENT_ROUTER_API_URL` at build time to the deployed
+backend origin, for example `https://<backend-domain>`. When the frontend and backend are on
+different origins, set the backend `CORS_ALLOW_ORIGINS` value to the frontend origin.
+
+## AWS Amplify Hosting
+
+The repository includes `amplify.yml` for Amplify Hosting:
+
+- Install: `npm ci`
+- Build: `npm run build`
+- Artifact directory: `dist`
+
+Because this app uses browser-based routing, configure an Amplify rewrite that serves
+`/index.html` for client-side routes such as `/scaling`.
+
 ## Live backend data used by the app
 
 - `GET /healthz`

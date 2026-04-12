@@ -35,7 +35,7 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage1.status).toBe("missing");
     expect(data.stage1.hasCurrentEvidence).toBe(false);
     expect(data.stage1.rpsAchieved).toBe(0);
-    expect(data.stage1.rpsTarget).toBe(0);
+    expect(data.stage1.routeP95Ms).toBe(0);
     expect(data.scalingAreas).toEqual([]);
   });
 
@@ -69,8 +69,45 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage2.multiWorkerHitRate).toBe(0.8609);
     expect(data.stage2.missRateRatio).toBe(2.3106);
     expect(data.scalingAreas[0].evidence).toContain("2.3106x");
-    expect(data.scalingAreas[0].confidence).toBe(0.9);
+    expect(data.scalingAreas[0].confidence).toBeNull();
     expect(data.scalingAreas[0].nextAction).toBe("Shared cache recommended before multi-worker rollout.");
+  });
+
+  it("maps current throughput evidence without fabricating p99 or WAL metrics", () => {
+    const throughputItem: ScalingEvidenceItem = {
+      id: "throughput-mock",
+      title: "Throughput Ramp (Mock)",
+      status: "ok",
+      source_file: "load_ramp_summary.json",
+      timestamp: "2026-04-12T20:00:00.000000+00:00",
+      stale: false,
+      interpretation: "Highest healthy stage 30u_30s at 462.9 RPS.",
+      summary: {
+        highest_healthy_rps: 462.8558,
+        highest_healthy_stage: "30u_30s",
+        stages: [
+          {
+            stage_name: "30u_30s",
+            measured: {
+              achieved_rps: 462.8558,
+              http_p95_ms: 10,
+              route_p95_ms: 8,
+              max_routing_log_queue_depth: 2,
+            },
+          },
+        ],
+      },
+    };
+
+    const data = mapEvidenceToSimulationData([throughputItem]);
+
+    expect(data.stage1.hasCurrentEvidence).toBe(true);
+    expect(data.stage1.stageName).toBe("30u_30s");
+    expect(data.stage1.rpsAchieved).toBe(462.8558);
+    expect(data.stage1.httpP95Ms).toBe(10);
+    expect(data.stage1.routeP95Ms).toBe(8);
+    expect(data.stage1.maxQueueDepth).toBe(2);
+    expect(data.stage1.latencies.map((item) => item.label)).toEqual(["HTTP p95", "Route p95"]);
   });
 
   it("does not fabricate cache metrics for missing cache evidence", () => {
@@ -81,7 +118,7 @@ describe("mapEvidenceToSimulationData", () => {
       source_file: "simulations/results/stage2_cache_isolation.json",
       timestamp: null,
       stale: true,
-      interpretation: "Artifact missing from scaling evidence set.",
+      interpretation: "Benchmark metrics are not included in this environment.",
       summary: {},
     };
 

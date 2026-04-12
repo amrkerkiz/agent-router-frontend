@@ -1,7 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Agent Router">
-  <rect width="64" height="64" rx="8" fill="#101414" />
-  <text x="32" y="43" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="800" text-anchor="middle" letter-spacing="0">
-    <tspan fill="#f7faf7">A</tspan><tspan fill="#47d18c">R</tspan>
-  </text>
-  <path d="M14 50h36" stroke="#47d18c" stroke-width="4" stroke-linecap="round" />
+  <rect width="64" height="64" rx="8" fill="#ffffff" />
+  <text x="32" y="42" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#111111" letter-spacing="0">AR</text>
 </svg>

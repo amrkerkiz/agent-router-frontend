@@ -7,6 +7,12 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# npm is the canonical package manager for this repo.
+bun.lock
+bun.lockb
+pnpm-lock.yaml
+yarn.lock
+
 node_modules
 dist
 dist-ssr

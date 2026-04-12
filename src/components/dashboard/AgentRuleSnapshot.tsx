@@ -17,6 +17,8 @@ const ruleTypeLabels: Record<RuleType, string> = {
 export function AgentRuleSnapshot() {
   const { data: agents, isLoading: agentsLoading } = useAgents();
   const { data: rules, isLoading: rulesLoading } = useRoutingRules();
+  const hasAgents = Boolean(agents?.length);
+  const hasRules = Boolean(rules?.length);
 
   if (agentsLoading || rulesLoading) {
     return (
@@ -47,22 +49,28 @@ export function AgentRuleSnapshot() {
             </div>
           </CardHeader>
           <CardContent className="max-h-[360px] overflow-y-auto space-y-3">
-            {agents?.map((agent) => (
-              <div key={agent.agent_id} className="border rounded-md p-3 space-y-1.5">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="font-medium text-sm">{agent.name}</span>
-                  <span className="break-all text-[10px] font-mono text-muted-foreground">
-                    {agent.agent_id}
-                  </span>
+            {hasAgents ? (
+              agents?.map((agent) => (
+                <div key={agent.agent_id} className="border rounded-md p-3 space-y-1.5">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="font-medium text-sm">{agent.name}</span>
+                    <span className="break-all text-[10px] font-mono text-muted-foreground">
+                      {agent.agent_id}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{agent.description}</p>
+                  <div className="flex flex-wrap gap-1">
+                    {agent.tags.map((tag) => (
+                      <Badge key={tag} variant="outline" className="text-[10px] px-1.5 py-0">{tag}</Badge>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground">{agent.description}</p>
-                <div className="flex flex-wrap gap-1">
-                  {agent.tags.map((tag) => (
-                    <Badge key={tag} variant="outline" className="text-[10px] px-1.5 py-0">{tag}</Badge>
-                  ))}
-                </div>
+              ))
+            ) : (
+              <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+                No agents registered yet.
               </div>
-            ))}
+            )}
           </CardContent>
         </Card>
 
@@ -75,39 +83,46 @@ export function AgentRuleSnapshot() {
             </div>
           </CardHeader>
           <CardContent>
-            <Accordion type="multiple" defaultValue={Object.keys(rulesByType)}>
-              {Object.entries(rulesByType).map(([type, typeRules]) => (
-                <AccordionItem key={type} value={type}>
-                  <AccordionTrigger className="text-sm py-2">
-                    <div className="flex items-center gap-2">
-                      {ruleTypeLabels[type as RuleType] ?? type}
-                      <Badge variant="secondary" className="font-mono text-[10px]">{typeRules!.length}</Badge>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="space-y-2">
-                      {typeRules!.map((rule) => (
-                        <div
-                          key={rule.id}
-                          className="flex flex-col gap-2 text-xs border rounded px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant="outline" className={rule.effect === "exclusive" ? "border-status-critical/40 text-status-critical" : "border-status-info/40 text-status-info"}>
-                              {rule.effect}
-                            </Badge>
-                            <span className="break-all font-mono">{rule.pattern ?? "—"}</span>
+            {hasRules ? (
+              <Accordion type="multiple" defaultValue={Object.keys(rulesByType)}>
+                {Object.entries(rulesByType).map(([type, typeRules]) => (
+                  <AccordionItem key={type} value={type}>
+                    <AccordionTrigger className="text-sm py-2">
+                      <div className="flex items-center gap-2">
+                        {ruleTypeLabels[type as RuleType] ?? type}
+                        <Badge variant="secondary" className="font-mono text-[10px]">{typeRules!.length}</Badge>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <div className="space-y-2">
+                        {typeRules!.map((rule) => (
+                          <div
+                            key={rule.id}
+                            className="flex flex-col gap-2 text-xs border rounded px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Badge variant="outline" className={rule.effect === "exclusive" ? "border-status-critical/40 text-status-critical" : "border-status-info/40 text-status-info"}>
+                                {rule.effect}
+                              </Badge>
+                              <span className="break-all font-mono">{rule.pattern ?? "—"}</span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="break-all text-muted-foreground">→ {rule.agent_id}</span>
+                              <span className="text-muted-foreground font-mono">P{rule.priority}</span>
+                            </div>
                           </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="break-all text-muted-foreground">→ {rule.agent_id}</span>
-                            <span className="text-muted-foreground font-mono">P{rule.priority}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+                No routing rules configured. The router will use semantic and bandit scoring until a
+                keyword, regex, metadata, tag, or fallback rule is added.
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

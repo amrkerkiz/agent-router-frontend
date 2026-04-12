@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchScalingEvidence } from "@/lib/api";
 import type { ScalingArea, ScalingEvidenceItem, SimulationStage1, SimulationStage2 } from "@/types/api";
-import { mockStage1, mockStage2, mockScalingAreas } from "@/mocks/simulations";
 
 interface SimulationData {
   stage1: SimulationStage1;
@@ -14,7 +13,7 @@ function evidenceStatusToScalingStatus(item: ScalingEvidenceItem): ScalingArea["
     return "Scaled";
   }
   if (item.status === "stale") {
-    return "Near Limit";
+    return "Needs Refresh";
   }
   if (item.status === "missing") {
     return "Planned";
@@ -46,10 +45,56 @@ function evidenceNextAction(item: ScalingEvidenceItem): string {
   }
 }
 
+function evidenceText(item: ScalingEvidenceItem): string {
+  if (item.status === "missing") {
+    return "Current evidence is not available for this artifact.";
+  }
+  if (item.stale) {
+    return "Current evidence is not available. Run this check before using it as a benchmark.";
+  }
+  return item.interpretation;
+}
+
+function currentItem(item: ScalingEvidenceItem | undefined): ScalingEvidenceItem | undefined {
+  if (!item || item.stale || item.status !== "ok") {
+    return undefined;
+  }
+  return item;
+}
+
+function pendingStage1(item?: ScalingEvidenceItem): SimulationStage1 {
+  return {
+    name: item?.title ?? "Throughput Ramp (Mock)",
+    status: "missing",
+    passed: false,
+    hasCurrentEvidence: false,
+    rpsAchieved: 0,
+    rpsTarget: 0,
+    walSizeMb: 0,
+    latencies: [],
+  };
+}
+
+function pendingStage2(item?: ScalingEvidenceItem): SimulationStage2 {
+  return {
+    name: item?.title ?? "Cache Isolation Proof",
+    status: "missing",
+    passed: false,
+    hasCurrentEvidence: false,
+    singleCacheHitRate: 0,
+    multiWorkerHitRate: 0,
+    singleCacheMissRate: 0,
+    multiWorkerMissRate: 0,
+    missRateRatio: 0,
+  };
+}
+
 export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): SimulationData {
   const throughputItem = items.find((item) => item.source_file === "load_ramp_summary.json");
   const cacheItem = items.find((item) => item.id === "cache-isolation");
-  const throughputSummary = (throughputItem?.summary ?? {}) as {
+  const currentThroughputItem = currentItem(throughputItem);
+  const currentCacheItem = currentItem(cacheItem);
+  const throughputSummary = (currentThroughputItem?.summary ?? {}) as {
     highest_healthy_rps?: number;
     highest_healthy_stage?: string;
     stages?: Array<{
@@ -68,9 +113,8 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
   const throughputRps = Number(
     throughputSummary.highest_healthy_rps ?? throughputStage?.measured?.achieved_rps ?? 0,
   );
-  const cacheSummary = (cacheItem?.summary ?? {}) as {
+  const cacheSummary = (currentCacheItem?.summary ?? {}) as {
     passed?: boolean;
-    timestamp?: string;
     metrics?: {
       single_cache_hit_rate?: number;
       multi_cache_hit_rate?: number;
@@ -82,12 +126,12 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
   const missRateRatio = Number(cacheSummary.metrics?.miss_rate_ratio ?? 0);
 
   return {
-    stage1: throughputItem
+    stage1: currentThroughputItem
       ? {
-          name: throughputItem.title,
-          status: throughputItem.status,
-          passed: throughputItem.status !== "missing" && throughputRps > 0,
-          runAt: throughputItem.timestamp ?? null,
+          name: currentThroughputItem.title,
+          status: currentThroughputItem.status,
+          passed: throughputRps > 0,
+          hasCurrentEvidence: true,
           rpsAchieved: throughputRps,
           rpsTarget: throughputRps,
           walSizeMb: Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0),
@@ -98,29 +142,37 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
             { label: "max", value: Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0) },
           ],
         }
-      : mockStage1,
-    stage2: cacheItem
+      : pendingStage1(throughputItem),
+    stage2: currentCacheItem
       ? {
-          name: cacheItem.title,
-          status: cacheItem.status,
+          name: currentCacheItem.title,
+          status: currentCacheItem.status,
           passed: Boolean(cacheSummary.passed),
-          runAt: cacheSummary.timestamp ?? cacheItem.timestamp ?? null,
+          hasCurrentEvidence: true,
           singleCacheHitRate,
           multiWorkerHitRate,
           singleCacheMissRate: Math.max(0, 1 - singleCacheHitRate),
           multiWorkerMissRate: Math.max(0, 1 - multiWorkerHitRate),
           missRateRatio,
         }
-      : mockStage2,
+      : pendingStage2(cacheItem),
     scalingAreas: items.length
       ? items.map((item) => ({
           name: item.title,
           status: evidenceStatusToScalingStatus(item),
           confidence: item.stale ? 0.6 : 0.9,
-          evidence: item.interpretation,
+          evidence: evidenceText(item),
           nextAction: evidenceNextAction(item),
         }))
-      : mockScalingAreas,
+      : [
+          {
+            name: "Scaling Evidence",
+            status: "Planned",
+            confidence: 0,
+            evidence: "Current evidence is not available.",
+            nextAction: "Run the scaling checks.",
+          },
+        ],
   };
 }
 
@@ -130,7 +182,7 @@ const fetchSimulations = async (): Promise<SimulationData> => {
     return mapEvidenceToSimulationData(evidence.items);
   } catch {
     await new Promise((r) => setTimeout(r, 500));
-    return { stage1: mockStage1, stage2: mockStage2, scalingAreas: mockScalingAreas };
+    return mapEvidenceToSimulationData([]);
   }
 };
 

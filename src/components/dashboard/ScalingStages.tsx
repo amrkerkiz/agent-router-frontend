@@ -54,7 +54,7 @@ export function ScalingStages() {
                     <p className="text-foreground">{stage.architectureResponse}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Measured Result</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Evidence Status</p>
                     <p className="text-foreground">{stage.measuredResult}</p>
                   </div>
                 </div>

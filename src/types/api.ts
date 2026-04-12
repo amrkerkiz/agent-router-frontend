@@ -240,7 +240,7 @@ export interface ScalingEvidenceResponse {
 }
 
 // Dashboard-specific view models used by the existing components.
-export type ScalingStatus = "Stable" | "Near Limit" | "Bottleneck" | "Scaled" | "Planned";
+export type ScalingStatus = "Stable" | "Near Limit" | "Bottleneck" | "Scaled" | "Planned" | "Needs Refresh";
 
 export interface ScalingArea {
   name: string;
@@ -254,7 +254,7 @@ export interface SimulationStage1 {
   name: string;
   status: ScalingEvidenceItem["status"];
   passed: boolean;
-  runAt: string | null;
+  hasCurrentEvidence: boolean;
   rpsAchieved: number;
   rpsTarget: number;
   walSizeMb: number;
@@ -265,7 +265,7 @@ export interface SimulationStage2 {
   name: string;
   status: ScalingEvidenceItem["status"];
   passed: boolean;
-  runAt: string | null;
+  hasCurrentEvidence: boolean;
   singleCacheHitRate: number;
   multiWorkerHitRate: number;
   singleCacheMissRate: number;

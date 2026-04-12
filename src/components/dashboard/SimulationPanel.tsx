@@ -16,15 +16,9 @@ function percent(part: number, whole: number): number {
 }
 
 function simulationBadge(status: ScalingEvidenceItem["status"], passed: boolean) {
-  if (status === "stale") {
+  if (status === "stale" || status === "missing") {
     return {
-      label: "STALE",
-      className: "bg-status-warning text-status-warning-foreground",
-    };
-  }
-  if (status === "missing") {
-    return {
-      label: "MISSING",
+      label: "NEEDS RUN",
       className: "bg-status-planned text-status-planned-foreground",
     };
   }
@@ -43,17 +37,6 @@ function simulationBadge(status: ScalingEvidenceItem["status"], passed: boolean)
         label: "FAIL",
         className: "bg-status-critical text-status-critical-foreground",
       };
-}
-
-function formatRunAt(runAt: string | null): string {
-  if (!runAt) {
-    return "No artifact timestamp";
-  }
-  const date = new Date(runAt);
-  if (Number.isNaN(date.getTime())) {
-    return "Unknown timestamp";
-  }
-  return date.toLocaleString();
 }
 
 export function SimulationPanel() {
@@ -83,7 +66,6 @@ export function SimulationPanel() {
     <section className="space-y-4">
       <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Scaling Simulations</h2>
 
-      {/* Stage 1 */}
       <Collapsible open={s1Open} onOpenChange={setS1Open}>
         <Card>
           <CardHeader className="pb-3">
@@ -93,9 +75,6 @@ export function SimulationPanel() {
                 <Badge className={stage1Badge.className}>{stage1Badge.label}</Badge>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted-foreground font-mono">
-                  {formatRunAt(stage1.runAt)}
-                </span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -121,51 +100,58 @@ export function SimulationPanel() {
           </CardHeader>
           <CollapsibleContent>
             <CardContent className="pt-0 space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <span className="text-xs text-muted-foreground">RPS Achieved</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">
-                    {stage1.rpsAchieved}{" "}
-                    <span className="text-xs font-normal text-muted-foreground">
-                      / {stage1.rpsTarget}
-                    </span>
+              {stage1.hasCurrentEvidence ? (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                      <span className="text-xs text-muted-foreground">RPS Achieved</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">
+                        {stage1.rpsAchieved}{" "}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          / {stage1.rpsTarget}
+                        </span>
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted-foreground">WAL Size</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">
+                        {stage1.walSizeMb}{" "}
+                        <span className="text-xs font-normal text-muted-foreground">MB</span>
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted-foreground">Achievement</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">{stage1Achievement}%</p>
+                    </div>
+                  </div>
+                  <ChartContainer
+                    config={{ latency: { label: "Latency (ms)", color: "hsl(var(--status-info))" } }}
+                    className="h-[180px]"
+                  >
+                    <BarChart data={stage1.latencies}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="label" className="text-xs" />
+                      <YAxis className="text-xs" />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Bar dataKey="value" fill="hsl(var(--status-info))" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ChartContainer>
+                  <p className="text-xs text-muted-foreground">
+                    SQLite handled {stage1.rpsAchieved} RPS ({stage1Achievement}% of target).
+                    p99 latency at {p99Latency}ms, acceptable for current load.
                   </p>
+                </>
+              ) : (
+                <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+                  Current throughput evidence is not available. Run the mock throughput ramp before
+                  publishing capacity claims.
                 </div>
-                <div>
-                  <span className="text-xs text-muted-foreground">WAL Size</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">
-                    {stage1.walSizeMb}{" "}
-                    <span className="text-xs font-normal text-muted-foreground">MB</span>
-                  </p>
-                </div>
-                <div>
-                  <span className="text-xs text-muted-foreground">Achievement</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">{stage1Achievement}%</p>
-                </div>
-              </div>
-              <ChartContainer
-                config={{ latency: { label: "Latency (ms)", color: "hsl(var(--status-info))" } }}
-                className="h-[180px]"
-              >
-                <BarChart data={stage1.latencies}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="label" className="text-xs" />
-                  <YAxis className="text-xs" />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="value" fill="hsl(var(--status-info))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ChartContainer>
-              <p className="text-xs text-muted-foreground">
-                SQLite handled {stage1.rpsAchieved} RPS ({stage1Achievement}% of target).
-                p99 latency at {p99Latency}ms, acceptable for current load.
-                {stage1.status === "stale" ? " Refresh the benchmark artifact before treating this as current capacity." : ""}
-              </p>
+              )}
             </CardContent>
           </CollapsibleContent>
         </Card>
       </Collapsible>
 
-      {/* Stage 2 */}
       <Collapsible open={s2Open} onOpenChange={setS2Open}>
         <Card>
           <CardHeader className="pb-3">
@@ -175,9 +161,6 @@ export function SimulationPanel() {
                 <Badge className={stage2Badge.className}>{stage2Badge.label}</Badge>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted-foreground font-mono">
-                  {formatRunAt(stage2.runAt)}
-                </span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -203,59 +186,66 @@ export function SimulationPanel() {
           </CardHeader>
           <CollapsibleContent>
             <CardContent className="pt-0 space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <span className="text-xs text-muted-foreground">Miss Rate Ratio</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">{stage2.missRateRatio}x</p>
-                </div>
-                <div>
-                  <span className="text-xs text-muted-foreground">Single Cache Hit</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">
-                    {Math.round(stage2.singleCacheHitRate * 100)}%
+              {stage2.hasCurrentEvidence ? (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                      <span className="text-xs text-muted-foreground">Miss Rate Ratio</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">{stage2.missRateRatio}x</p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted-foreground">Single Cache Hit</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">
+                        {Math.round(stage2.singleCacheHitRate * 100)}%
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted-foreground">Multi-Worker Hit</span>
+                      <p className="text-lg font-mono font-bold tabular-nums">
+                        {Math.round(stage2.multiWorkerHitRate * 100)}%
+                      </p>
+                    </div>
+                  </div>
+                  <ChartContainer
+                    config={{
+                      single: { label: "Single Cache", color: "hsl(var(--status-info))" },
+                      multi: { label: "Multi-Worker", color: "hsl(var(--status-warning))" },
+                    }}
+                    className="h-[180px]"
+                  >
+                    <BarChart
+                      data={[
+                        {
+                          metric: "Hit Rate",
+                          single: Math.round(stage2.singleCacheHitRate * 100),
+                          multi: Math.round(stage2.multiWorkerHitRate * 100),
+                        },
+                        {
+                          metric: "Miss Rate",
+                          single: Math.round(stage2.singleCacheMissRate * 100),
+                          multi: Math.round(stage2.multiWorkerMissRate * 100),
+                        },
+                      ]}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="metric" className="text-xs" />
+                      <YAxis className="text-xs" />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Bar dataKey="single" fill="hsl(var(--status-info))" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="multi" fill="hsl(var(--status-warning))" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ChartContainer>
+                  <p className="text-xs text-muted-foreground">
+                    Multi-worker miss rate is {stage2.missRateRatio}x single-cache. Use this as
+                    evidence for when to move to a shared cache.
                   </p>
+                </>
+              ) : (
+                <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+                  Current cache-isolation evidence is not available. Run the cache proof before
+                  publishing cache hit or miss-rate claims.
                 </div>
-                <div>
-                  <span className="text-xs text-muted-foreground">Multi-Worker Hit</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">
-                    {Math.round(stage2.multiWorkerHitRate * 100)}%
-                  </p>
-                </div>
-              </div>
-              <ChartContainer
-                config={{
-                  single: { label: "Single Cache", color: "hsl(var(--status-info))" },
-                  multi: { label: "Multi-Worker", color: "hsl(var(--status-warning))" },
-                }}
-                className="h-[180px]"
-              >
-                <BarChart
-                  data={[
-                    {
-                      metric: "Hit Rate",
-                      single: Math.round(stage2.singleCacheHitRate * 100),
-                      multi: Math.round(stage2.multiWorkerHitRate * 100),
-                    },
-                    {
-                      metric: "Miss Rate",
-                      single: Math.round(stage2.singleCacheMissRate * 100),
-                      multi: Math.round(stage2.multiWorkerMissRate * 100),
-                    },
-                  ]}
-                >
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="metric" className="text-xs" />
-                  <YAxis className="text-xs" />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="single" fill="hsl(var(--status-info))" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="multi" fill="hsl(var(--status-warning))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ChartContainer>
-              <p className="text-xs text-muted-foreground">
-                Multi-worker miss rate is {stage2.missRateRatio}x single-cache.
-                {stage2.status === "stale"
-                  ? " Refresh the cache-isolation artifact before treating this as current."
-                  : " Use this as evidence for when to move to a shared cache."}
-              </p>
+              )}
             </CardContent>
           </CollapsibleContent>
         </Card>

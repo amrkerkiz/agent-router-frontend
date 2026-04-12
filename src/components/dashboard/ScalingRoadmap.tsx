@@ -10,6 +10,7 @@ const statusStyles: Record<ScalingStatus, string> = {
   Bottleneck: "border-l-status-critical bg-status-critical/5",
   Scaled: "border-l-status-info bg-status-info/5",
   Planned: "border-l-status-planned bg-status-planned/5",
+  "Needs Refresh": "border-l-status-warning bg-status-warning/5",
 };
 
 const badgeStyles: Record<ScalingStatus, string> = {
@@ -18,6 +19,7 @@ const badgeStyles: Record<ScalingStatus, string> = {
   Bottleneck: "bg-status-critical/15 text-status-critical border-status-critical/30",
   Scaled: "bg-status-info/15 text-status-info border-status-info/30",
   Planned: "bg-status-planned/15 text-status-planned border-status-planned/30",
+  "Needs Refresh": "bg-status-warning/15 text-status-warning border-status-warning/30",
 };
 
 export function ScalingRoadmap() {

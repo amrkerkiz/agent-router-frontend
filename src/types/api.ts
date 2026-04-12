@@ -252,6 +252,7 @@ export interface ScalingArea {
 
 export interface SimulationStage1 {
   name: string;
+  status: ScalingEvidenceItem["status"];
   passed: boolean;
   runAt: string;
   rpsAchieved: number;
@@ -262,6 +263,7 @@ export interface SimulationStage1 {
 
 export interface SimulationStage2 {
   name: string;
+  status: ScalingEvidenceItem["status"];
   passed: boolean;
   runAt: string;
   singleCacheHitRate: number;

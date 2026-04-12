@@ -22,11 +22,13 @@ function evidenceStatusToScalingStatus(item: ScalingEvidenceItem): ScalingArea["
   return "Stable";
 }
 
-function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): SimulationData {
+export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): SimulationData {
   const throughputItem = items.find((item) => item.source_file === "load_ramp_summary.json");
   const throughputSummary = (throughputItem?.summary ?? {}) as {
     highest_healthy_rps?: number;
+    highest_healthy_stage?: string;
     stages?: Array<{
+      stage_name?: string;
       measured?: {
         achieved_rps?: number;
         http_p95_ms?: number;
@@ -35,22 +37,28 @@ function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): SimulationDa
       };
     }>;
   };
-  const firstStage = throughputSummary.stages?.[0];
+  const throughputStage =
+    throughputSummary.stages?.find((stage) => stage.stage_name === throughputSummary.highest_healthy_stage) ??
+    throughputSummary.stages?.at(-1);
+  const throughputRps = Number(
+    throughputSummary.highest_healthy_rps ?? throughputStage?.measured?.achieved_rps ?? 0,
+  );
 
   return {
     stage1: throughputItem
       ? {
           name: throughputItem.title,
-          passed: throughputItem.status === "ok",
+          status: throughputItem.status,
+          passed: throughputItem.status !== "missing" && throughputRps > 0,
           runAt: throughputItem.timestamp ?? new Date().toISOString(),
-          rpsAchieved: Number(firstStage?.measured?.achieved_rps ?? throughputSummary.highest_healthy_rps ?? 0),
-          rpsTarget: Number(throughputSummary.highest_healthy_rps ?? firstStage?.measured?.achieved_rps ?? 0),
-          walSizeMb: Number(firstStage?.measured?.max_routing_log_queue_depth ?? 0),
+          rpsAchieved: throughputRps,
+          rpsTarget: throughputRps,
+          walSizeMb: Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0),
           latencies: [
             { label: "p50", value: 0 },
-            { label: "p95", value: Number(firstStage?.measured?.http_p95_ms ?? 0) },
-            { label: "p99", value: Number(firstStage?.measured?.route_p95_ms ?? 0) },
-            { label: "max", value: Number(firstStage?.measured?.max_routing_log_queue_depth ?? 0) },
+            { label: "p95", value: Number(throughputStage?.measured?.http_p95_ms ?? 0) },
+            { label: "p99", value: Number(throughputStage?.measured?.route_p95_ms ?? 0) },
+            { label: "max", value: Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0) },
           ],
         }
       : mockStage1,

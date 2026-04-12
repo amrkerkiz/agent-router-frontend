@@ -2,6 +2,7 @@ import type { SimulationStage1, SimulationStage2, ScalingArea } from "@/types/ap
 
 export const mockStage1: SimulationStage1 = {
   name: "SQLite Stress Test",
+  status: "ok",
   passed: true,
   runAt: "2025-01-15T14:32:00Z",
   rpsAchieved: 480,
@@ -17,6 +18,7 @@ export const mockStage1: SimulationStage1 = {
 
 export const mockStage2: SimulationStage2 = {
   name: "Cache Isolation Test",
+  status: "ok",
   passed: true,
   runAt: "2025-01-15T14:45:00Z",
   singleCacheHitRate: 0.82,

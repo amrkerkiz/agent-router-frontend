@@ -9,9 +9,40 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import { useSimulations } from "@/hooks/useSimulations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
+import type { ScalingEvidenceItem } from "@/types/api";
 
 function percent(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 100) : 0;
+}
+
+function simulationBadge(status: ScalingEvidenceItem["status"], passed: boolean) {
+  if (status === "stale") {
+    return {
+      label: "STALE",
+      className: "bg-status-warning text-status-warning-foreground",
+    };
+  }
+  if (status === "missing") {
+    return {
+      label: "MISSING",
+      className: "bg-status-planned text-status-planned-foreground",
+    };
+  }
+  if (status === "partial") {
+    return {
+      label: "REVIEW",
+      className: "bg-status-info text-status-info-foreground",
+    };
+  }
+  return passed
+    ? {
+        label: "PASS",
+        className: "bg-status-healthy text-status-healthy-foreground",
+      }
+    : {
+        label: "FAIL",
+        className: "bg-status-critical text-status-critical-foreground",
+      };
 }
 
 export function SimulationPanel() {
@@ -32,6 +63,8 @@ export function SimulationPanel() {
   const { stage1, stage2 } = data;
   const stage1Achievement = percent(stage1.rpsAchieved, stage1.rpsTarget);
   const p99Latency = stage1.latencies.find((latency) => latency.label === "p99")?.value ?? 0;
+  const stage1Badge = simulationBadge(stage1.status, stage1.passed);
+  const stage2Badge = simulationBadge(stage2.status, stage2.passed);
 
   const handleRerun = () => queryClient.invalidateQueries({ queryKey: ["simulations"] });
 
@@ -46,15 +79,7 @@ export function SimulationPanel() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-3">
                 <CardTitle className="text-base">{stage1.name}</CardTitle>
-                <Badge
-                  className={
-                    stage1.passed
-                      ? "bg-status-healthy text-status-healthy-foreground"
-                      : "bg-status-critical text-status-critical-foreground"
-                  }
-                >
-                  {stage1.passed ? "PASS" : "FAIL"}
-                </Badge>
+                <Badge className={stage1Badge.className}>{stage1Badge.label}</Badge>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground font-mono">
@@ -115,6 +140,7 @@ export function SimulationPanel() {
               <p className="text-xs text-muted-foreground">
                 SQLite handled {stage1.rpsAchieved} RPS ({stage1Achievement}% of target).
                 p99 latency at {p99Latency}ms, acceptable for current load.
+                {stage1.status === "stale" ? " Refresh the benchmark artifact before treating this as current capacity." : ""}
               </p>
             </CardContent>
           </CollapsibleContent>
@@ -128,15 +154,7 @@ export function SimulationPanel() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-3">
                 <CardTitle className="text-base">{stage2.name}</CardTitle>
-                <Badge
-                  className={
-                    stage2.passed
-                      ? "bg-status-healthy text-status-healthy-foreground"
-                      : "bg-status-critical text-status-critical-foreground"
-                  }
-                >
-                  {stage2.passed ? "PASS" : "FAIL"}
-                </Badge>
+                <Badge className={stage2Badge.className}>{stage2Badge.label}</Badge>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground font-mono">

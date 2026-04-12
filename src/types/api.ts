@@ -12,7 +12,7 @@ export type RuleEffect = "exclusive" | "prepend";
 export type OutcomeEnum = "success" | "failure" | "escalated" | "skipped";
 export type ComponentStatus = "ok" | "starting" | "error";
 
-// Legacy mock-only types still used by the static scaling content.
+// Demo route fixture types used by local fallback data.
 export type ComplexityTier = "low" | "medium" | "high" | "critical";
 
 export interface ModelAssignment {
@@ -245,7 +245,7 @@ export type ScalingStatus = "Stable" | "Near Limit" | "Bottleneck" | "Scaled" | 
 export interface ScalingArea {
   name: string;
   status: ScalingStatus;
-  confidence: number;
+  confidence: number | null;
   evidence: string;
   nextAction: string;
 }

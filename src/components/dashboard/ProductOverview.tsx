@@ -17,11 +17,10 @@ export function ProductOverview() {
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
           Routes incoming tasks to the best agent using rules, semantic similarity, and a
-          feedback-trained bandit. The live demo page now reflects the actual backend response
-          instead of frontend-only mock heuristics.
+          feedback-trained bandit. This dashboard reads from the running backend, so health,
+          routing activity, and scaling evidence stay tied to the service you are testing.
         </p>
 
-        {/* Flow diagram */}
         <div className="flex items-center justify-between gap-1 py-4 overflow-x-auto">
           {steps.map((step, i) => (
             <div key={step.label} className="flex items-center gap-1 min-w-0">

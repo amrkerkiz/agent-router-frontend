@@ -5,17 +5,21 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useReadiness } from "@/hooks/useReadiness";
 import { useHealthStatus } from "@/hooks/useHealthStatus";
-import { useState } from "react";
+
+function formatBackendLabel(value: string): string {
+  if (value === "mock") {
+    return "local demo";
+  }
+  return value.replace(/_/g, " ");
+}
 
 export function DashboardHeader() {
   const queryClient = useQueryClient();
   const { data: health } = useHealthStatus();
   const { data: readiness } = useReadiness();
-  const [lastRefresh, setLastRefresh] = useState(new Date());
 
   const handleRefreshAll = () => {
     queryClient.invalidateQueries();
-    setLastRefresh(new Date());
   };
 
   const isAlive = health?.status === "alive";
@@ -51,7 +55,7 @@ export function DashboardHeader() {
                       : "border-status-critical/50 text-status-critical"
                   }
                 >
-                  Embedding: {readiness.components.embedding.provider}
+                  Embedding: {formatBackendLabel(readiness.components.embedding.provider)}
                 </Badge>
                 <Badge
                   variant="outline"
@@ -85,7 +89,7 @@ export function DashboardHeader() {
             <Play className="h-4 w-4" />
             Demo
           </Link>
-          <span className="text-xs text-muted-foreground font-mono">{lastRefresh.toLocaleTimeString()}</span>
+          <span className="text-xs text-muted-foreground">Live backend data</span>
           <Button variant="outline" size="sm" onClick={handleRefreshAll}>
             <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
             Refresh

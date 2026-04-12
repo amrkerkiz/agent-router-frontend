@@ -18,7 +18,7 @@ function percent(part: number, whole: number): number {
 function simulationBadge(status: ScalingEvidenceItem["status"], passed: boolean) {
   if (status === "stale" || status === "missing") {
     return {
-      label: "NEEDS RUN",
+      label: "NEEDS EVIDENCE",
       className: "bg-status-planned text-status-planned-foreground",
     };
   }
@@ -60,7 +60,7 @@ export function SimulationPanel() {
   const stage1Badge = simulationBadge(stage1.status, stage1.passed);
   const stage2Badge = simulationBadge(stage2.status, stage2.passed);
 
-  const handleRerun = () => queryClient.invalidateQueries({ queryKey: ["simulations"] });
+  const handleRefreshEvidence = () => queryClient.invalidateQueries({ queryKey: ["simulations"] });
 
   return (
     <section className="space-y-4">
@@ -78,12 +78,13 @@ export function SimulationPanel() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={handleRerun}
-                  aria-label="Refresh simulation data"
-                  title="Refresh simulation data from the backend"
+                  onClick={handleRefreshEvidence}
+                  aria-label="Refresh scaling evidence"
+                  title="Refresh scaling evidence from the backend"
+                  className="gap-1.5"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span className="sr-only">Refresh</span>
+                  <span>Refresh evidence</span>
                 </Button>
                 <CollapsibleTrigger asChild>
                   <Button
@@ -143,8 +144,8 @@ export function SimulationPanel() {
                 </>
               ) : (
                 <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                  Current throughput evidence is not available. Run the mock throughput ramp before
-                  publishing capacity claims.
+                  Current throughput evidence is not available. Run the throughput check from the
+                  project scripts, then refresh evidence before publishing capacity claims.
                 </div>
               )}
             </CardContent>
@@ -164,12 +165,13 @@ export function SimulationPanel() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={handleRerun}
-                  aria-label="Refresh simulation data"
-                  title="Refresh simulation data from the backend"
+                  onClick={handleRefreshEvidence}
+                  aria-label="Refresh scaling evidence"
+                  title="Refresh scaling evidence from the backend"
+                  className="gap-1.5"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span className="sr-only">Refresh</span>
+                  <span>Refresh evidence</span>
                 </Button>
                 <CollapsibleTrigger asChild>
                   <Button
@@ -242,8 +244,9 @@ export function SimulationPanel() {
                 </>
               ) : (
                 <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                  Current cache-isolation evidence is not available. Run the cache proof before
-                  publishing cache hit or miss-rate claims.
+                  Current cache-isolation evidence is not available. Run the cache proof from the
+                  project scripts, then refresh evidence before publishing cache hit or miss-rate
+                  claims.
                 </div>
               )}
             </CardContent>

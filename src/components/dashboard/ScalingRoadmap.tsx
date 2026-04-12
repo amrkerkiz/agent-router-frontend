@@ -48,12 +48,18 @@ export function ScalingRoadmap() {
                     <Badge variant="outline" className={badgeStyles[area.status]}>
                       {area.status}
                     </Badge>
-                    <span className="text-xs text-muted-foreground font-mono">{Math.round(area.confidence * 100)}%</span>
+                    {area.confidence === null ? (
+                      <span className="text-xs text-muted-foreground">Pending current run</span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground font-mono">
+                        {Math.round(area.confidence * 100)}%
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">{area.evidence}</p>
                 </div>
                 <div className="shrink-0 sm:text-right">
-                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Next</span>
+                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Action</span>
                   <p className="text-xs text-foreground max-w-[200px]">{area.nextAction}</p>
                 </div>
               </div>

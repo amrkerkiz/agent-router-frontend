@@ -230,7 +230,7 @@ export function RoutingActivityPanel() {
                   routes.map((r) => (
                     <TableRow key={r.request_id}>
                       <TableCell className="font-medium text-sm">{r.primary.agent_name}</TableCell>
-                      <TableCell className="hidden sm:table-cell">
+                      <TableCell>
                         <Badge variant="outline" className="text-xs font-mono">
                           {formatStrategyLabel(r.routing_strategy)}
                         </Badge>
@@ -238,7 +238,7 @@ export function RoutingActivityPanel() {
                       <TableCell className="font-mono text-sm tabular-nums">
                         {(r.primary.confidence * 100).toFixed(0)}%
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden sm:table-cell">
                         {r.cache_hit ? (
                           <Badge
                             className="bg-status-info/15 text-status-info border-status-info/30"

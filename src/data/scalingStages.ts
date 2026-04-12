@@ -9,7 +9,13 @@ export const scalingStages: ScalingStage[] = [
     constraint: "Single SQLite, 1 worker",
     architectureResponse: "Monolith with in-process ONNX embedding, SQLite for routing state, single Uvicorn worker",
     measuredResult: "Awaiting a current throughput run before publishing measured capacity.",
-    littleLaw: { lambda: 5, w_ms: 20, l: 0.1, workers: 1, explanation: "At 5 RPS with 20ms avg latency → 0.1 concurrent requests → 1 worker is more than sufficient" },
+    littleLaw: {
+      lambda: 5,
+      w_ms: 20,
+      l: 0.1,
+      workers: 1,
+      explanation: "At 5 RPS with 20ms avg latency → 0.1 concurrent requests → 1 worker is more than sufficient",
+    },
     status: "projected",
   },
   {
@@ -20,7 +26,13 @@ export const scalingStages: ScalingStage[] = [
     constraint: "SQLite write contention, embedding cold starts",
     architectureResponse: "WAL mode enabled, embedding cache, read replicas for analytics queries",
     measuredResult: "Awaiting a current cache-isolation run before publishing hit-rate claims.",
-    littleLaw: { lambda: 50, w_ms: 25, l: 1.25, workers: 2, explanation: "At 50 RPS with 25ms avg latency → 1.25 concurrent requests → 2 workers with headroom" },
+    littleLaw: {
+      lambda: 50,
+      w_ms: 25,
+      l: 1.25,
+      workers: 2,
+      explanation: "At 50 RPS with 25ms avg latency → 1.25 concurrent requests → 2 workers with headroom",
+    },
     status: "projected",
   },
   {
@@ -31,7 +43,13 @@ export const scalingStages: ScalingStage[] = [
     constraint: "Single-node SQLite ceiling, cache coherence across workers",
     architectureResponse: "Migrate write path to Postgres, Redis for shared embedding cache, 4 Uvicorn workers behind load balancer",
     measuredResult: "Projected; confirm with a current ramp before publishing capacity claims.",
-    littleLaw: { lambda: 500, w_ms: 30, l: 15, workers: 4, explanation: "At 500 RPS with 30ms avg latency → 15 concurrent requests → 4 workers each handling ~4 concurrent" },
+    littleLaw: {
+      lambda: 500,
+      w_ms: 30,
+      l: 15,
+      workers: 4,
+      explanation: "At 500 RPS with 30ms avg latency → 15 concurrent requests → 4 workers each handling ~4 concurrent",
+    },
     status: "projected",
   },
   {
@@ -40,9 +58,16 @@ export const scalingStages: ScalingStage[] = [
     dau: "500K",
     rps: "~5,000",
     constraint: "Worker coordination, bandit cold-start for new agents, queue backpressure",
-    architectureResponse: "Distributed Redis cluster, async feedback pipeline with backpressure (depth > 50), bandit warm-start from historical data, model cost-aware routing",
-    measuredResult: "Projected via Little's Law — sustainable with proper queue management",
-    littleLaw: { lambda: 5000, w_ms: 25, l: 125, workers: 16, explanation: "At 5,000 RPS with 25ms avg latency → 125 concurrent requests → 16 workers at ~8 concurrent each" },
+    architectureResponse:
+      "Distributed Redis cluster, async feedback pipeline with backpressure (depth > 50), bandit warm-start from historical data, model cost-aware routing",
+    measuredResult: "Projected via Little's Law; validate under a fresh multi-worker ramp before publishing.",
+    littleLaw: {
+      lambda: 5000,
+      w_ms: 25,
+      l: 125,
+      workers: 16,
+      explanation: "At 5,000 RPS with 25ms avg latency → 125 concurrent requests → 16 workers at ~8 concurrent each",
+    },
     status: "projected",
   },
   {
@@ -51,9 +76,17 @@ export const scalingStages: ScalingStage[] = [
     dau: "50M",
     rps: "~50,000",
     constraint: "Global latency, model API rate limits, cost optimization at scale",
-    architectureResponse: "Edge routing nodes (regional PoPs), tiered model pools with fallback chains, cost-aware scheduling (route low-complexity to cheapest available model), streaming feedback aggregation",
-    measuredResult: "Theoretical architecture — validated by per-stage constraint analysis",
-    littleLaw: { lambda: 50000, w_ms: 20, l: 1000, workers: 128, explanation: "At 50,000 RPS with 20ms avg latency → 1,000 concurrent requests → 128 workers across 8 regional nodes" },
+    architectureResponse:
+      "Edge routing nodes, tiered model pools with fallback chains, cost-aware scheduling, and streaming feedback aggregation",
+    measuredResult: "Theoretical architecture; validate per-region constraints before publishing.",
+    littleLaw: {
+      lambda: 50000,
+      w_ms: 20,
+      l: 1000,
+      workers: 128,
+      explanation:
+        "At 50,000 RPS with 20ms avg latency → 1,000 concurrent requests → 128 workers across regional nodes",
+    },
     status: "theoretical",
   },
 ];

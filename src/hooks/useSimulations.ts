@@ -8,6 +8,18 @@ interface SimulationData {
   scalingAreas: ScalingArea[];
 }
 
+const evidenceDisplayTitles: Record<string, string> = {
+  "throughput-mock": "Throughput Ramp",
+  "learning-mock": "Learning Verification",
+};
+
+function evidenceTitle(item: ScalingEvidenceItem | undefined, fallback: string): string {
+  if (!item) {
+    return fallback;
+  }
+  return evidenceDisplayTitles[item.id] ?? item.title.replace(/\s*\(Mock\)/gi, "");
+}
+
 function evidenceStatusToScalingStatus(item: ScalingEvidenceItem): ScalingArea["status"] {
   if (item.status === "ok") {
     return "Scaled";
@@ -31,11 +43,11 @@ function evidenceNextAction(item: ScalingEvidenceItem): string {
 
   switch (item.id) {
     case "throughput-mock":
-      return "Rerun the mock throughput ramp.";
+      return "Rerun the throughput ramp.";
     case "cache-isolation":
       return "Rerun the cache-isolation proof.";
     case "learning-mock":
-      return "Rerun the mock learning verification.";
+      return "Rerun the learning verification.";
     case "learning-onnx":
       return "Rerun the ONNX learning verification.";
     case "redis-postgres":
@@ -47,10 +59,10 @@ function evidenceNextAction(item: ScalingEvidenceItem): string {
 
 function evidenceText(item: ScalingEvidenceItem): string {
   if (item.status === "missing") {
-    return "Current evidence is not available for this artifact.";
+    return "No current evidence artifact is available yet.";
   }
   if (item.stale) {
-    return "Current evidence is not available. Run this check before using it as a benchmark.";
+    return "Current evidence is not available. Run this check before publishing benchmark claims.";
   }
   return item.interpretation;
 }
@@ -64,7 +76,7 @@ function currentItem(item: ScalingEvidenceItem | undefined): ScalingEvidenceItem
 
 function pendingStage1(item?: ScalingEvidenceItem): SimulationStage1 {
   return {
-    name: item?.title ?? "Throughput Ramp (Mock)",
+    name: evidenceTitle(item, "Throughput Ramp"),
     status: "missing",
     passed: false,
     hasCurrentEvidence: false,
@@ -77,7 +89,7 @@ function pendingStage1(item?: ScalingEvidenceItem): SimulationStage1 {
 
 function pendingStage2(item?: ScalingEvidenceItem): SimulationStage2 {
   return {
-    name: item?.title ?? "Cache Isolation Proof",
+    name: evidenceTitle(item, "Cache Isolation Proof"),
     status: "missing",
     passed: false,
     hasCurrentEvidence: false,
@@ -128,7 +140,7 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
   return {
     stage1: currentThroughputItem
       ? {
-          name: currentThroughputItem.title,
+          name: evidenceTitle(currentThroughputItem, "Throughput Ramp"),
           status: currentThroughputItem.status,
           passed: throughputRps > 0,
           hasCurrentEvidence: true,
@@ -145,7 +157,7 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
       : pendingStage1(throughputItem),
     stage2: currentCacheItem
       ? {
-          name: currentCacheItem.title,
+          name: evidenceTitle(currentCacheItem, "Cache Isolation Proof"),
           status: currentCacheItem.status,
           passed: Boolean(cacheSummary.passed),
           hasCurrentEvidence: true,
@@ -158,9 +170,9 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
       : pendingStage2(cacheItem),
     scalingAreas: items.length
       ? items.map((item) => ({
-          name: item.title,
+          name: evidenceTitle(item, "Scaling Evidence"),
           status: evidenceStatusToScalingStatus(item),
-          confidence: item.stale ? 0.6 : 0.9,
+          confidence: item.status === "ok" && !item.stale ? 0.9 : null,
           evidence: evidenceText(item),
           nextAction: evidenceNextAction(item),
         }))
@@ -168,7 +180,7 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
           {
             name: "Scaling Evidence",
             status: "Planned",
-            confidence: 0,
+            confidence: null,
             evidence: "Current evidence is not available.",
             nextAction: "Run the scaling checks.",
           },

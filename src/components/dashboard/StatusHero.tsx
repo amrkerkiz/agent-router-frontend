@@ -11,6 +11,13 @@ function formatLabel(value: string): string {
   return value.replace(/_/g, " ");
 }
 
+function formatModelName(value: string): string {
+  if (/claude.*haiku/i.test(value)) {
+    return "Claude Haiku";
+  }
+  return value.replace(/[-_]\d{8}$/g, "").replace(/[-_]/g, " ");
+}
+
 export function StatusHero() {
   const { data: kpis, isLoading, isError } = usePrometheusKPIs();
 
@@ -37,8 +44,7 @@ export function StatusHero() {
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Live Metrics</h2>
         <Card>
           <CardContent className="p-4 text-sm text-muted-foreground">
-            Metrics are unavailable right now. Start the backend through Docker Compose and
-            refresh this page.
+            Metrics are unavailable right now. Start the backend and refresh this page.
           </CardContent>
         </Card>
       </section>
@@ -82,8 +88,8 @@ export function StatusHero() {
       color: kpis.feedbackQueueDepth > 20 ? "text-status-warning" : "text-muted-foreground",
     },
     {
-      label: kpis.topAdvisoryModel ? "Common Model" : "Strategy",
-      value: formatLabel(kpis.topAdvisoryModel ?? kpis.dominantStrategy),
+      label: kpis.topAdvisoryModel ? "Top Model" : "Strategy",
+      value: kpis.topAdvisoryModel ? formatModelName(kpis.topAdvisoryModel) : formatLabel(kpis.dominantStrategy),
       unit: "",
       icon: BarChart3,
       color: "text-primary",

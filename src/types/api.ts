@@ -254,7 +254,7 @@ export interface SimulationStage1 {
   name: string;
   status: ScalingEvidenceItem["status"];
   passed: boolean;
-  runAt: string;
+  runAt: string | null;
   rpsAchieved: number;
   rpsTarget: number;
   walSizeMb: number;
@@ -265,7 +265,7 @@ export interface SimulationStage2 {
   name: string;
   status: ScalingEvidenceItem["status"];
   passed: boolean;
-  runAt: string;
+  runAt: string | null;
   singleCacheHitRate: number;
   multiWorkerHitRate: number;
   singleCacheMissRate: number;

@@ -82,7 +82,7 @@ export function StatusHero() {
       color: kpis.feedbackQueueDepth > 20 ? "text-status-warning" : "text-muted-foreground",
     },
     {
-      label: kpis.topAdvisoryModel ? "Top Model" : "Strategy",
+      label: kpis.topAdvisoryModel ? "Common Model" : "Strategy",
       value: formatLabel(kpis.topAdvisoryModel ?? kpis.dominantStrategy),
       unit: "",
       icon: BarChart3,

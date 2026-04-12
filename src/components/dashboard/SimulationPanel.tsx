@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play, ChevronDown, ChevronUp } from "lucide-react";
+import { RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,17 @@ function simulationBadge(status: ScalingEvidenceItem["status"], passed: boolean)
       };
 }
 
+function formatRunAt(runAt: string | null): string {
+  if (!runAt) {
+    return "No artifact timestamp";
+  }
+  const date = new Date(runAt);
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown timestamp";
+  }
+  return date.toLocaleString();
+}
+
 export function SimulationPanel() {
   const { data, isLoading } = useSimulations();
   const queryClient = useQueryClient();
@@ -83,10 +94,17 @@ export function SimulationPanel() {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground font-mono">
-                  {new Date(stage1.runAt).toLocaleString()}
+                  {formatRunAt(stage1.runAt)}
                 </span>
-                <Button variant="ghost" size="sm" onClick={handleRerun} aria-label="Refresh simulation data">
-                  <Play className="h-3.5 w-3.5" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleRerun}
+                  aria-label="Refresh simulation data"
+                  title="Refresh simulation data from the backend"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span className="sr-only">Refresh</span>
                 </Button>
                 <CollapsibleTrigger asChild>
                   <Button
@@ -158,10 +176,17 @@ export function SimulationPanel() {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground font-mono">
-                  {new Date(stage2.runAt).toLocaleString()}
+                  {formatRunAt(stage2.runAt)}
                 </span>
-                <Button variant="ghost" size="sm" onClick={handleRerun} aria-label="Refresh simulation data">
-                  <Play className="h-3.5 w-3.5" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleRerun}
+                  aria-label="Refresh simulation data"
+                  title="Refresh simulation data from the backend"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span className="sr-only">Refresh</span>
                 </Button>
                 <CollapsibleTrigger asChild>
                   <Button
@@ -226,8 +251,10 @@ export function SimulationPanel() {
                 </BarChart>
               </ChartContainer>
               <p className="text-xs text-muted-foreground">
-                Multi-worker miss rate is {stage2.missRateRatio}x single-cache — within acceptable threshold (&lt;2x).
-                Consider Redis-backed cache when scaling beyond 4 workers.
+                Multi-worker miss rate is {stage2.missRateRatio}x single-cache.
+                {stage2.status === "stale"
+                  ? " Refresh the cache-isolation artifact before treating this as current."
+                  : " Use this as evidence for when to move to a shared cache."}
               </p>
             </CardContent>
           </CollapsibleContent>

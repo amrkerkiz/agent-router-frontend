@@ -45,4 +45,53 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage1.rpsAchieved).toBe(25.1);
     expect(data.stage1.rpsTarget).toBe(25.1);
   });
+
+  it("maps cache isolation evidence instead of falling back to mock dates", () => {
+    const cacheItem: ScalingEvidenceItem = {
+      id: "cache-isolation",
+      title: "Cache Isolation Proof",
+      status: "stale",
+      source_file: "simulations/results/stage2_cache_isolation.json",
+      timestamp: "2026-03-13T23:27:39.867055+00:00",
+      stale: true,
+      interpretation: "Multi-worker cache miss rate was 2.3106x the single-cache miss rate.",
+      summary: {
+        passed: true,
+        timestamp: "2026-03-13T23:27:39.867055+00:00",
+        metrics: {
+          single_cache_hit_rate: 0.9398,
+          multi_cache_hit_rate: 0.8609,
+          miss_rate_ratio: 2.3106,
+        },
+      },
+    };
+
+    const data = mapEvidenceToSimulationData([cacheItem]);
+
+    expect(data.stage2.name).toBe("Cache Isolation Proof");
+    expect(data.stage2.status).toBe("stale");
+    expect(data.stage2.passed).toBe(true);
+    expect(data.stage2.runAt).toBe("2026-03-13T23:27:39.867055+00:00");
+    expect(data.stage2.singleCacheHitRate).toBe(0.9398);
+    expect(data.stage2.multiWorkerHitRate).toBe(0.8609);
+    expect(data.stage2.missRateRatio).toBe(2.3106);
+  });
+
+  it("does not fabricate current run times for missing cache evidence", () => {
+    const cacheItem: ScalingEvidenceItem = {
+      id: "cache-isolation",
+      title: "Cache Isolation Proof",
+      status: "missing",
+      source_file: "simulations/results/stage2_cache_isolation.json",
+      timestamp: null,
+      stale: true,
+      interpretation: "Artifact missing from scaling evidence set.",
+      summary: {},
+    };
+
+    const data = mapEvidenceToSimulationData([cacheItem]);
+
+    expect(data.stage2.status).toBe("missing");
+    expect(data.stage2.runAt).toBeNull();
+  });
 });

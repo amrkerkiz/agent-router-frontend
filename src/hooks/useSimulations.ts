@@ -24,6 +24,7 @@ function evidenceStatusToScalingStatus(item: ScalingEvidenceItem): ScalingArea["
 
 export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): SimulationData {
   const throughputItem = items.find((item) => item.source_file === "load_ramp_summary.json");
+  const cacheItem = items.find((item) => item.id === "cache-isolation");
   const throughputSummary = (throughputItem?.summary ?? {}) as {
     highest_healthy_rps?: number;
     highest_healthy_stage?: string;
@@ -43,6 +44,18 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
   const throughputRps = Number(
     throughputSummary.highest_healthy_rps ?? throughputStage?.measured?.achieved_rps ?? 0,
   );
+  const cacheSummary = (cacheItem?.summary ?? {}) as {
+    passed?: boolean;
+    timestamp?: string;
+    metrics?: {
+      single_cache_hit_rate?: number;
+      multi_cache_hit_rate?: number;
+      miss_rate_ratio?: number;
+    };
+  };
+  const singleCacheHitRate = Number(cacheSummary.metrics?.single_cache_hit_rate ?? 0);
+  const multiWorkerHitRate = Number(cacheSummary.metrics?.multi_cache_hit_rate ?? 0);
+  const missRateRatio = Number(cacheSummary.metrics?.miss_rate_ratio ?? 0);
 
   return {
     stage1: throughputItem
@@ -50,7 +63,7 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
           name: throughputItem.title,
           status: throughputItem.status,
           passed: throughputItem.status !== "missing" && throughputRps > 0,
-          runAt: throughputItem.timestamp ?? new Date().toISOString(),
+          runAt: throughputItem.timestamp ?? null,
           rpsAchieved: throughputRps,
           rpsTarget: throughputRps,
           walSizeMb: Number(throughputStage?.measured?.max_routing_log_queue_depth ?? 0),
@@ -62,7 +75,19 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
           ],
         }
       : mockStage1,
-    stage2: mockStage2,
+    stage2: cacheItem
+      ? {
+          name: cacheItem.title,
+          status: cacheItem.status,
+          passed: Boolean(cacheSummary.passed),
+          runAt: cacheSummary.timestamp ?? cacheItem.timestamp ?? null,
+          singleCacheHitRate,
+          multiWorkerHitRate,
+          singleCacheMissRate: Math.max(0, 1 - singleCacheHitRate),
+          multiWorkerMissRate: Math.max(0, 1 - multiWorkerHitRate),
+          missRateRatio,
+        }
+      : mockStage2,
     scalingAreas: items.length
       ? items.map((item) => ({
           name: item.title,

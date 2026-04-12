@@ -49,9 +49,11 @@ export function AgentRuleSnapshot() {
           <CardContent className="max-h-[360px] overflow-y-auto space-y-3">
             {agents?.map((agent) => (
               <div key={agent.agent_id} className="border rounded-md p-3 space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                   <span className="font-medium text-sm">{agent.name}</span>
-                  <span className="text-[10px] font-mono text-muted-foreground">{agent.agent_id}</span>
+                  <span className="break-all text-[10px] font-mono text-muted-foreground">
+                    {agent.agent_id}
+                  </span>
                 </div>
                 <p className="text-xs text-muted-foreground">{agent.description}</p>
                 <div className="flex flex-wrap gap-1">
@@ -85,15 +87,18 @@ export function AgentRuleSnapshot() {
                   <AccordionContent>
                     <div className="space-y-2">
                       {typeRules!.map((rule) => (
-                        <div key={rule.id} className="flex items-center justify-between text-xs border rounded px-2.5 py-1.5">
-                          <div className="flex items-center gap-2">
+                        <div
+                          key={rule.id}
+                          className="flex flex-col gap-2 text-xs border rounded px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline" className={rule.effect === "exclusive" ? "border-status-critical/40 text-status-critical" : "border-status-info/40 text-status-info"}>
                               {rule.effect}
                             </Badge>
-                            <span className="font-mono">{rule.pattern ?? "—"}</span>
+                            <span className="break-all font-mono">{rule.pattern ?? "—"}</span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-muted-foreground">→ {rule.agent_id}</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="break-all text-muted-foreground">→ {rule.agent_id}</span>
                             <span className="text-muted-foreground font-mono">P{rule.priority}</span>
                           </div>
                         </div>

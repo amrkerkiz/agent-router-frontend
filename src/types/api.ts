@@ -1,11 +1,18 @@
-// Agent Router API types matching backend schemas
+// Agent Router API types matching the current backend schemas.
 
-export type RoutingStrategy = "combined" | "semantic_only" | "bandit_only" | "rule_exclusive" | "rule_prepend" | "cache_hit";
+export type RoutingStrategy =
+  | "combined"
+  | "semantic_only"
+  | "bandit_only"
+  | "rule_exclusive"
+  | "rule_prepend"
+  | "cache_hit";
 export type RuleType = "keyword_match" | "regex_match" | "metadata_equals" | "tag_any" | "always";
 export type RuleEffect = "exclusive" | "prepend";
 export type OutcomeEnum = "success" | "failure" | "escalated" | "skipped";
+export type ComponentStatus = "ok" | "starting" | "error";
 
-// Complexity-based routing types
+// Legacy mock-only types still used by the static scaling content.
 export type ComplexityTier = "low" | "medium" | "high" | "critical";
 
 export interface ModelAssignment {
@@ -29,10 +36,11 @@ export interface HealthResponse {
 
 // GET /readyz
 export interface ReadinessResponse {
-  status: "ok" | "starting";
+  status: ComponentStatus;
   components: {
-    embedding: { provider: "mock" | "onnx_local"; status: "ok" | "error" };
-    database: { status: "ok" | "error" };
+    embedding: { provider: "mock" | "onnx_local" | "unknown"; status: ComponentStatus };
+    database: { backend: string; status: ComponentStatus };
+    cache: { backend: string; status: ComponentStatus };
   };
 }
 
@@ -67,7 +75,37 @@ export interface RoutingCandidate {
   agent_name: string;
   confidence: number;
   reasoning: string;
-  scores: RoutingScores;
+  scores?: RoutingScores | null;
+}
+
+export type TaskFamily = "general" | "reasoning" | "coding";
+export type HybridComplexityTier = "simple" | "standard" | "complex" | "expert";
+export type ReasoningLevel = "low" | "medium" | "high";
+export type ModelProvider = "anthropic" | "openai";
+
+export interface TaskProfile {
+  family: TaskFamily;
+  signals: string[];
+}
+
+export interface ComplexityAssessment {
+  score: number;
+  tier: HybridComplexityTier;
+  signals: string[];
+}
+
+export interface AdvisoryModelAssignment {
+  model_id: string;
+  provider: ModelProvider;
+  reasoning_level: ReasoningLevel | null;
+  advisory: boolean;
+  rationale: string;
+  task_family: TaskFamily;
+}
+
+export interface TaskDecomposition {
+  multi_step: boolean;
+  subtasks: string[];
 }
 
 export interface RouteResponse {
@@ -76,12 +114,16 @@ export interface RouteResponse {
   cache_hit: boolean;
   primary: RoutingCandidate;
   alternatives: RoutingCandidate[];
-  // Complexity routing extensions
-  complexity_score: number;
-  complexity_tier: ComplexityTier;
-  assigned_model: ModelAssignment;
+  task_profile?: TaskProfile;
+  complexity?: ComplexityAssessment;
+  model_assignment?: AdvisoryModelAssignment;
+  decomposition?: TaskDecomposition;
+  // Backward-compatible legacy fields still tolerated by the frontend.
+  complexity_score?: number;
+  complexity_tier?: ComplexityTier;
+  assigned_model?: ModelAssignment;
   sub_tasks?: SubTask[];
-  estimated_cost_usd: number;
+  estimated_cost_usd?: number;
 }
 
 // POST /feedback
@@ -97,6 +139,11 @@ export interface FeedbackResponse {
   accepted: boolean;
   queued_for_processing: boolean;
   request_id: string;
+}
+
+export interface RouteHistoryEntry extends RouteResponse {
+  task: string;
+  createdAt: string;
 }
 
 // GET /agents
@@ -118,7 +165,81 @@ export interface RoutingRule {
   priority: number;
 }
 
-// Dashboard-specific types
+// GET /dashboard/summary
+export interface DashboardSummaryResponse {
+  service_status: "alive" | "starting" | "degraded";
+  liveness_status: "alive";
+  readiness_status: ComponentStatus;
+  components: ReadinessResponse["components"];
+  embed_provider: string;
+  throughput: {
+    routes_last_minute: number;
+    routes_last_five_minutes: number;
+  };
+  latency_ms: {
+    avg: number | null;
+    p95: number | null;
+  };
+  cache: {
+    route_cache_hit_rate: number | null;
+    route_cache_hits_total: number;
+    route_cache_lookups_total: number;
+  };
+  feedback_queue_depth: number;
+  most_common_routing_strategy: RoutingStrategy | null;
+  top_advisory_model: string | null;
+  last_updated: string;
+}
+
+// GET /dashboard/activity
+export interface DashboardActivityAlternative {
+  agent_id: string;
+  agent_name: string;
+  confidence: number;
+  rank: number;
+}
+
+export interface DashboardActivityItem {
+  request_id: string;
+  task_preview: string;
+  chosen_agent_id: string;
+  chosen_agent_name: string;
+  confidence: number;
+  routing_strategy: RoutingStrategy;
+  task_family: TaskFamily | null;
+  complexity_tier: HybridComplexityTier | null;
+  complexity_score: number | null;
+  assigned_model: string | null;
+  assigned_provider: ModelProvider | null;
+  assigned_reasoning_level: ReasoningLevel | null;
+  created_at: string;
+  alternatives: DashboardActivityAlternative[];
+}
+
+export interface DashboardActivityResponse {
+  total: number;
+  items: DashboardActivityItem[];
+}
+
+// GET /dashboard/scaling
+export interface ScalingEvidenceItem {
+  id: string;
+  title: string;
+  status: "ok" | "partial" | "stale" | "missing";
+  source_file: string;
+  timestamp: string | null;
+  stale: boolean;
+  interpretation: string;
+  summary: Record<string, unknown>;
+}
+
+export interface ScalingEvidenceResponse {
+  status: "ok" | "partial" | "stale" | "missing";
+  last_updated: string;
+  items: ScalingEvidenceItem[];
+}
+
+// Dashboard-specific view models used by the existing components.
 export type ScalingStatus = "Stable" | "Near Limit" | "Bottleneck" | "Scaled" | "Planned";
 
 export interface ScalingArea {
@@ -130,7 +251,7 @@ export interface ScalingArea {
 }
 
 export interface SimulationStage1 {
-  name: "SQLite Stress Test";
+  name: string;
   passed: boolean;
   runAt: string;
   rpsAchieved: number;
@@ -140,7 +261,7 @@ export interface SimulationStage1 {
 }
 
 export interface SimulationStage2 {
-  name: "Cache Isolation Test";
+  name: string;
   passed: boolean;
   runAt: string;
   singleCacheHitRate: number;
@@ -152,11 +273,13 @@ export interface SimulationStage2 {
 
 export interface PrometheusKPIs {
   throughputRps: number;
+  throughputLabel: string;
   p50LatencyMs: number;
   p95LatencyMs: number;
   cacheHitRate: number;
   feedbackQueueDepth: number;
   dominantStrategy: RoutingStrategy;
+  topAdvisoryModel: string | null;
 }
 
 // Scaling playbook types

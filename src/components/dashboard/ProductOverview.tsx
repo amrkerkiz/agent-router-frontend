@@ -3,9 +3,9 @@ import { ArrowRight } from "lucide-react";
 
 const steps = [
   { label: "Task Input", desc: "User submits a natural-language task" },
-  { label: "Complexity Analysis", desc: "Embedding + heuristic scoring (0–1)" },
-  { label: "Model Selection", desc: "Route to optimal model tier by cost/capability" },
-  { label: "Result", desc: "Response from the cheapest sufficient model" },
+  { label: "Rule Matching", desc: "Configured rules can force or prepend agent choices" },
+  { label: "Semantic + Bandit", desc: "Embedding similarity blends with learned LinUCB scores" },
+  { label: "Result", desc: "The API returns the chosen agent and alternatives" },
 ];
 
 export function ProductOverview() {
@@ -16,9 +16,9 @@ export function ProductOverview() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Routes AI tasks to the right model based on complexity — saving cost on simple tasks,
-          ensuring quality on complex ones. Multi-step tasks are decomposed so each sub-task
-          gets the cheapest model that can handle it.
+          Routes incoming tasks to the best agent using rules, semantic similarity, and a
+          feedback-trained bandit. The live demo page now reflects the actual backend response
+          instead of frontend-only mock heuristics.
         </p>
 
         {/* Flow diagram */}
@@ -36,18 +36,18 @@ export function ProductOverview() {
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-4 pt-2">
+        <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3">
           <div className="text-center">
-            <p className="text-2xl font-bold text-foreground">~60%</p>
-            <p className="text-xs text-muted-foreground">Cost reduction vs. always using largest model</p>
+            <p className="text-2xl font-bold text-foreground">6</p>
+            <p className="text-xs text-muted-foreground">Live backend endpoints powering this UI</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-foreground">4</p>
-            <p className="text-xs text-muted-foreground">Model tiers (low → critical)</p>
+            <p className="text-2xl font-bold text-foreground">3</p>
+            <p className="text-xs text-muted-foreground">Routing signals: rules, semantics, bandit</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-foreground">&lt;30ms</p>
-            <p className="text-xs text-muted-foreground">Routing decision latency</p>
+            <p className="text-2xl font-bold text-foreground">Live</p>
+            <p className="text-xs text-muted-foreground">Dashboard metrics from the backend</p>
           </div>
         </div>
       </CardContent>

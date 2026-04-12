@@ -22,12 +22,12 @@ export function DashboardHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="container flex min-h-14 flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
           <Link to="/scaling" className="text-lg font-semibold tracking-tight text-foreground">
             Scaling Playbook
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge
               variant="outline"
               className={
@@ -36,23 +36,52 @@ export function DashboardHeader() {
                   : "border-status-critical bg-status-critical/10 text-status-critical"
               }
             >
-              <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${isAlive ? "bg-status-healthy animate-pulse" : "bg-status-critical"}`} />
+              <span
+                className={`mr-1.5 inline-block h-2 w-2 rounded-full ${isAlive ? "bg-status-healthy animate-pulse" : "bg-status-critical"}`}
+              />
               {isAlive ? "Alive" : "Down"}
             </Badge>
             {readiness && (
               <>
-                <Badge variant="outline" className={readiness.components.embedding.status === "ok" ? "border-status-healthy/50 text-status-healthy" : "border-status-critical/50 text-status-critical"}>
+                <Badge
+                  variant="outline"
+                  className={
+                    readiness.components.embedding.status === "ok"
+                      ? "border-status-healthy/50 text-status-healthy"
+                      : "border-status-critical/50 text-status-critical"
+                  }
+                >
                   Embedding: {readiness.components.embedding.provider}
                 </Badge>
-                <Badge variant="outline" className={readiness.components.database.status === "ok" ? "border-status-healthy/50 text-status-healthy" : "border-status-critical/50 text-status-critical"}>
-                  DB: {readiness.components.database.status}
+                <Badge
+                  variant="outline"
+                  className={
+                    readiness.components.database.status === "ok"
+                      ? "border-status-healthy/50 text-status-healthy"
+                      : "border-status-critical/50 text-status-critical"
+                  }
+                >
+                  DB: {readiness.components.database.backend}
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className={
+                    readiness.components.cache.status === "ok"
+                      ? "border-status-healthy/50 text-status-healthy"
+                      : "border-status-critical/50 text-status-critical"
+                  }
+                >
+                  Cache: {readiness.components.cache.backend}
                 </Badge>
               </>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:justify-end">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
             <Play className="h-4 w-4" />
             Demo
           </Link>

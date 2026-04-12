@@ -62,7 +62,7 @@ export function ScalingStages() {
                 {/* Little's Law */}
                 <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Little's Law: L = λ × W</p>
-                  <p className="text-xs font-mono text-foreground">
+                  <p className="break-words text-xs font-mono text-foreground">
                     L = {stage.littleLaw.lambda} × {stage.littleLaw.w_ms}ms = {stage.littleLaw.l} concurrent → {stage.littleLaw.workers} workers
                   </p>
                   <p className="text-[11px] text-muted-foreground mt-1">{stage.littleLaw.explanation}</p>

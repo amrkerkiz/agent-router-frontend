@@ -1,73 +1,51 @@
-# Welcome to your Lovable project
+# Frontend Forge
 
-## Project info
+This React app is now wired to the `agent-router` FastAPI backend for local development.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Local setup
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Start the backend from the `agent-router` repo:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+docker compose -f deploy/docker-compose.yml up --build
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Then start this frontend:
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```sh
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The Vite dev server proxies `/api/*` requests to `http://127.0.0.1:3721` by default, so the frontend can talk to the Dockerized backend without changing backend CORS settings.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Optional configuration
 
-**Use GitHub Codespaces**
+Copy `.env.example` to `.env` if you want to override defaults.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```sh
+cp .env.example .env
+```
 
-## What technologies are used for this project?
+Available settings:
 
-This project is built with:
+- `VITE_AGENT_ROUTER_API_URL`
+  Default: `/api`
+- `AGENT_ROUTER_PROXY_TARGET`
+  Default: `http://127.0.0.1:3721`
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Live backend data used by the app
 
-## How can I deploy this project?
+- `GET /healthz`
+- `GET /readyz`
+- `GET /agents`
+- `GET /agents/rules`
+- `POST /route`
+- `GET /metrics`
+- `GET /dashboard/summary`
+- `GET /dashboard/activity`
+- `GET /dashboard/scaling`
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The staged playbook copy is frontend-managed static content. The dashboard summary, recent
+activity, and scaling evidence panels read from the backend when it is available and fall back to
+local/static data when it is not.

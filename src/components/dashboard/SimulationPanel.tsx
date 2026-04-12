@@ -5,10 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import { useSimulations } from "@/hooks/useSimulations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
+
+function percent(part: number, whole: number): number {
+  return whole > 0 ? Math.round((part / whole) * 100) : 0;
+}
 
 export function SimulationPanel() {
   const { data, isLoading } = useSimulations();
@@ -26,6 +30,8 @@ export function SimulationPanel() {
   }
 
   const { stage1, stage2 } = data;
+  const stage1Achievement = percent(stage1.rpsAchieved, stage1.rpsTarget);
+  const p99Latency = stage1.latencies.find((latency) => latency.label === "p99")?.value ?? 0;
 
   const handleRerun = () => queryClient.invalidateQueries({ queryKey: ["simulations"] });
 
@@ -37,18 +43,33 @@ export function SimulationPanel() {
       <Collapsible open={s1Open} onOpenChange={setS1Open}>
         <Card>
           <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
                 <CardTitle className="text-base">{stage1.name}</CardTitle>
-                <Badge className={stage1.passed ? "bg-status-healthy text-status-healthy-foreground" : "bg-status-critical text-status-critical-foreground"}>
+                <Badge
+                  className={
+                    stage1.passed
+                      ? "bg-status-healthy text-status-healthy-foreground"
+                      : "bg-status-critical text-status-critical-foreground"
+                  }
+                >
                   {stage1.passed ? "PASS" : "FAIL"}
                 </Badge>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground font-mono">{new Date(stage1.runAt).toLocaleString()}</span>
-                <Button variant="ghost" size="sm" onClick={handleRerun}><Play className="h-3.5 w-3.5" /></Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted-foreground font-mono">
+                  {new Date(stage1.runAt).toLocaleString()}
+                </span>
+                <Button variant="ghost" size="sm" onClick={handleRerun} aria-label="Refresh simulation data">
+                  <Play className="h-3.5 w-3.5" />
+                </Button>
                 <CollapsibleTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={s1Open ? "Collapse stage one" : "Expand stage one"}
+                  >
                     {s1Open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </Button>
                 </CollapsibleTrigger>
@@ -57,21 +78,32 @@ export function SimulationPanel() {
           </CardHeader>
           <CollapsibleContent>
             <CardContent className="pt-0 space-y-4">
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <span className="text-xs text-muted-foreground">RPS Achieved</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">{stage1.rpsAchieved} <span className="text-xs font-normal text-muted-foreground">/ {stage1.rpsTarget}</span></p>
+                  <p className="text-lg font-mono font-bold tabular-nums">
+                    {stage1.rpsAchieved}{" "}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      / {stage1.rpsTarget}
+                    </span>
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-muted-foreground">WAL Size</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">{stage1.walSizeMb} <span className="text-xs font-normal text-muted-foreground">MB</span></p>
+                  <p className="text-lg font-mono font-bold tabular-nums">
+                    {stage1.walSizeMb}{" "}
+                    <span className="text-xs font-normal text-muted-foreground">MB</span>
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-muted-foreground">Achievement</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">{Math.round((stage1.rpsAchieved / stage1.rpsTarget) * 100)}%</p>
+                  <p className="text-lg font-mono font-bold tabular-nums">{stage1Achievement}%</p>
                 </div>
               </div>
-              <ChartContainer config={{ latency: { label: "Latency (ms)", color: "hsl(var(--status-info))" } }} className="h-[180px]">
+              <ChartContainer
+                config={{ latency: { label: "Latency (ms)", color: "hsl(var(--status-info))" } }}
+                className="h-[180px]"
+              >
                 <BarChart data={stage1.latencies}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="label" className="text-xs" />
@@ -81,8 +113,8 @@ export function SimulationPanel() {
                 </BarChart>
               </ChartContainer>
               <p className="text-xs text-muted-foreground">
-                SQLite handled {stage1.rpsAchieved} RPS ({Math.round((stage1.rpsAchieved / stage1.rpsTarget) * 100)}% of target).
-                p99 latency at {stage1.latencies.find(l => l.label === "p99")?.value}ms — acceptable for current load.
+                SQLite handled {stage1.rpsAchieved} RPS ({stage1Achievement}% of target).
+                p99 latency at {p99Latency}ms, acceptable for current load.
               </p>
             </CardContent>
           </CollapsibleContent>
@@ -93,18 +125,33 @@ export function SimulationPanel() {
       <Collapsible open={s2Open} onOpenChange={setS2Open}>
         <Card>
           <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
                 <CardTitle className="text-base">{stage2.name}</CardTitle>
-                <Badge className={stage2.passed ? "bg-status-healthy text-status-healthy-foreground" : "bg-status-critical text-status-critical-foreground"}>
+                <Badge
+                  className={
+                    stage2.passed
+                      ? "bg-status-healthy text-status-healthy-foreground"
+                      : "bg-status-critical text-status-critical-foreground"
+                  }
+                >
                   {stage2.passed ? "PASS" : "FAIL"}
                 </Badge>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground font-mono">{new Date(stage2.runAt).toLocaleString()}</span>
-                <Button variant="ghost" size="sm" onClick={handleRerun}><Play className="h-3.5 w-3.5" /></Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted-foreground font-mono">
+                  {new Date(stage2.runAt).toLocaleString()}
+                </span>
+                <Button variant="ghost" size="sm" onClick={handleRerun} aria-label="Refresh simulation data">
+                  <Play className="h-3.5 w-3.5" />
+                </Button>
                 <CollapsibleTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={s2Open ? "Collapse stage two" : "Expand stage two"}
+                  >
                     {s2Open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </Button>
                 </CollapsibleTrigger>
@@ -113,18 +160,22 @@ export function SimulationPanel() {
           </CardHeader>
           <CollapsibleContent>
             <CardContent className="pt-0 space-y-4">
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <span className="text-xs text-muted-foreground">Miss Rate Ratio</span>
                   <p className="text-lg font-mono font-bold tabular-nums">{stage2.missRateRatio}x</p>
                 </div>
                 <div>
                   <span className="text-xs text-muted-foreground">Single Cache Hit</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">{Math.round(stage2.singleCacheHitRate * 100)}%</p>
+                  <p className="text-lg font-mono font-bold tabular-nums">
+                    {Math.round(stage2.singleCacheHitRate * 100)}%
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-muted-foreground">Multi-Worker Hit</span>
-                  <p className="text-lg font-mono font-bold tabular-nums">{Math.round(stage2.multiWorkerHitRate * 100)}%</p>
+                  <p className="text-lg font-mono font-bold tabular-nums">
+                    {Math.round(stage2.multiWorkerHitRate * 100)}%
+                  </p>
                 </div>
               </div>
               <ChartContainer
@@ -136,8 +187,16 @@ export function SimulationPanel() {
               >
                 <BarChart
                   data={[
-                    { metric: "Hit Rate", single: Math.round(stage2.singleCacheHitRate * 100), multi: Math.round(stage2.multiWorkerHitRate * 100) },
-                    { metric: "Miss Rate", single: Math.round(stage2.singleCacheMissRate * 100), multi: Math.round(stage2.multiWorkerMissRate * 100) },
+                    {
+                      metric: "Hit Rate",
+                      single: Math.round(stage2.singleCacheHitRate * 100),
+                      multi: Math.round(stage2.multiWorkerHitRate * 100),
+                    },
+                    {
+                      metric: "Miss Rate",
+                      single: Math.round(stage2.singleCacheMissRate * 100),
+                      multi: Math.round(stage2.multiWorkerMissRate * 100),
+                    },
                   ]}
                 >
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />

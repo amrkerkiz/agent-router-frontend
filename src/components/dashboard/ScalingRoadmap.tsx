@@ -39,9 +39,9 @@ export function ScalingRoadmap() {
         {data.scalingAreas.map((area) => (
           <Card key={area.name} className={`border-l-4 ${statusStyles[area.status]}`}>
             <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="font-medium text-sm">{area.name}</span>
                     <Badge variant="outline" className={badgeStyles[area.status]}>
                       {area.status}
@@ -50,7 +50,7 @@ export function ScalingRoadmap() {
                   </div>
                   <p className="text-xs text-muted-foreground">{area.evidence}</p>
                 </div>
-                <div className="text-right shrink-0">
+                <div className="shrink-0 sm:text-right">
                   <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Next</span>
                   <p className="text-xs text-foreground max-w-[200px]">{area.nextAction}</p>
                 </div>

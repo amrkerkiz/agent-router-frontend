@@ -1,8 +1,8 @@
 import { RoutingResultCard } from "./RoutingResultCard";
-import type { RouteResponse } from "@/types/api";
+import type { RouteHistoryEntry } from "@/types/api";
 
 interface RoutingResultsListProps {
-  results: (RouteResponse & { task: string })[];
+  results: RouteHistoryEntry[];
 }
 
 export function RoutingResultsList({ results }: RoutingResultsListProps) {
@@ -10,7 +10,7 @@ export function RoutingResultsList({ results }: RoutingResultsListProps) {
     return (
       <div className="text-center py-16 text-muted-foreground">
         <p className="text-sm">No routing decisions yet.</p>
-        <p className="text-xs mt-1">Type a task above to see which model tier handles it — and why.</p>
+        <p className="text-xs mt-1">Type a task above to see which live backend agent handles it and why.</p>
       </div>
     );
   }

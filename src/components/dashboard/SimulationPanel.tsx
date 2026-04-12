@@ -15,6 +15,16 @@ function percent(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 100) : 0;
 }
 
+function formatNumber(value: number, maximumFractionDigits = 1): string {
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits,
+  }).format(value);
+}
+
+function formatRatio(value: number): string {
+  return value.toFixed(2).replace(/\.?0+$/, "");
+}
+
 function simulationBadge(status: ScalingEvidenceItem["status"], passed: boolean) {
   if (status === "stale" || status === "missing") {
     return {
@@ -57,6 +67,11 @@ export function SimulationPanel() {
   const { stage1, stage2 } = data;
   const stage1Achievement = percent(stage1.rpsAchieved, stage1.rpsTarget);
   const p99Latency = stage1.latencies.find((latency) => latency.label === "p99")?.value ?? 0;
+  const stage1Rps = formatNumber(stage1.rpsAchieved);
+  const stage1Target = formatNumber(stage1.rpsTarget);
+  const stage1WalSize = formatNumber(stage1.walSizeMb);
+  const p99LatencyText = formatNumber(p99Latency);
+  const missRateRatio = formatRatio(stage2.missRateRatio);
   const stage1Badge = simulationBadge(stage1.status, stage1.passed);
   const stage2Badge = simulationBadge(stage2.status, stage2.passed);
 
@@ -107,16 +122,16 @@ export function SimulationPanel() {
                     <div>
                       <span className="text-xs text-muted-foreground">RPS Achieved</span>
                       <p className="text-lg font-mono font-bold tabular-nums">
-                        {stage1.rpsAchieved}{" "}
+                        {stage1Rps}{" "}
                         <span className="text-xs font-normal text-muted-foreground">
-                          / {stage1.rpsTarget}
+                          / {stage1Target}
                         </span>
                       </p>
                     </div>
                     <div>
                       <span className="text-xs text-muted-foreground">WAL Size</span>
                       <p className="text-lg font-mono font-bold tabular-nums">
-                        {stage1.walSizeMb}{" "}
+                        {stage1WalSize}{" "}
                         <span className="text-xs font-normal text-muted-foreground">MB</span>
                       </p>
                     </div>
@@ -138,8 +153,8 @@ export function SimulationPanel() {
                     </BarChart>
                   </ChartContainer>
                   <p className="text-xs text-muted-foreground">
-                    SQLite handled {stage1.rpsAchieved} RPS ({stage1Achievement}% of target).
-                    p99 latency at {p99Latency}ms, acceptable for current load.
+                    SQLite handled {stage1Rps} RPS ({stage1Achievement}% of target). p99 latency
+                    at {p99LatencyText}ms, acceptable for current load.
                   </p>
                 </>
               ) : (
@@ -193,7 +208,7 @@ export function SimulationPanel() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div>
                       <span className="text-xs text-muted-foreground">Miss Rate Ratio</span>
-                      <p className="text-lg font-mono font-bold tabular-nums">{stage2.missRateRatio}x</p>
+                      <p className="text-lg font-mono font-bold tabular-nums">{missRateRatio}x</p>
                     </div>
                     <div>
                       <span className="text-xs text-muted-foreground">Single Cache Hit</span>
@@ -238,7 +253,7 @@ export function SimulationPanel() {
                     </BarChart>
                   </ChartContainer>
                   <p className="text-xs text-muted-foreground">
-                    Multi-worker miss rate is {stage2.missRateRatio}x single-cache. Use this as
+                    Multi-worker miss rate is {missRateRatio}x single-cache. Use this as
                     evidence for when to move to a shared cache.
                   </p>
                 </>

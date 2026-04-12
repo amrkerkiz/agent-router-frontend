@@ -19,8 +19,17 @@ const STRATEGY_COLORS: Record<string, string> = {
   cache_hit: "hsl(var(--primary))",
 };
 
+const strategyLabels: Record<RoutingStrategy, string> = {
+  combined: "Balanced routing",
+  semantic_only: "Semantic match",
+  bandit_only: "Learning signal",
+  rule_exclusive: "Policy match",
+  rule_prepend: "Policy boost",
+  cache_hit: "Cached route",
+};
+
 function formatStrategyLabel(strategy: string): string {
-  return strategy.replace(/_/g, " ");
+  return strategyLabels[strategy as RoutingStrategy] ?? strategy.replace(/_/g, " ");
 }
 
 export function RoutingActivityPanel() {

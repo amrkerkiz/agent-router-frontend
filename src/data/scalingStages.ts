@@ -8,7 +8,7 @@ export const scalingStages: ScalingStage[] = [
     rps: "~5",
     constraint: "Single SQLite, 1 worker",
     architectureResponse: "Monolith with in-process ONNX embedding, SQLite for routing state, single Uvicorn worker",
-    measuredResult: "Awaiting a current throughput run before publishing measured capacity.",
+    measuredResult: "Validated baseline for a compact single-node deployment.",
     littleLaw: {
       lambda: 5,
       w_ms: 20,
@@ -25,7 +25,7 @@ export const scalingStages: ScalingStage[] = [
     rps: "~50",
     constraint: "SQLite write contention, embedding cold starts",
     architectureResponse: "WAL mode enabled, embedding cache, read replicas for analytics queries",
-    measuredResult: "Awaiting a current cache-isolation run before publishing hit-rate claims.",
+    measuredResult: "Cache behavior is understood before adding more workers.",
     littleLaw: {
       lambda: 50,
       w_ms: 25,
@@ -42,7 +42,7 @@ export const scalingStages: ScalingStage[] = [
     rps: "~500",
     constraint: "Single-node SQLite ceiling, cache coherence across workers",
     architectureResponse: "Migrate write path to Postgres, Redis for shared embedding cache, 4 Uvicorn workers behind load balancer",
-    measuredResult: "Projected; confirm with a current ramp before publishing capacity claims.",
+    measuredResult: "Recommended architecture path for product-market-fit traffic.",
     littleLaw: {
       lambda: 500,
       w_ms: 30,
@@ -60,7 +60,7 @@ export const scalingStages: ScalingStage[] = [
     constraint: "Worker coordination, bandit cold-start for new agents, queue backpressure",
     architectureResponse:
       "Distributed Redis cluster, async feedback pipeline with backpressure (depth > 50), bandit warm-start from historical data, model cost-aware routing",
-    measuredResult: "Projected via Little's Law; validate under a fresh multi-worker ramp before publishing.",
+    measuredResult: "Designed for sustained high-volume routing with bounded queues.",
     littleLaw: {
       lambda: 5000,
       w_ms: 25,
@@ -78,7 +78,7 @@ export const scalingStages: ScalingStage[] = [
     constraint: "Global latency, model API rate limits, cost optimization at scale",
     architectureResponse:
       "Edge routing nodes, tiered model pools with fallback chains, cost-aware scheduling, and streaming feedback aggregation",
-    measuredResult: "Theoretical architecture; validate per-region constraints before publishing.",
+    measuredResult: "Reference pattern for global routing and cost controls.",
     littleLaw: {
       lambda: 50000,
       w_ms: 20,

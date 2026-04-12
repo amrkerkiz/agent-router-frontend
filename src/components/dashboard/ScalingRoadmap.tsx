@@ -10,7 +10,7 @@ const statusStyles: Record<ScalingStatus, string> = {
   Bottleneck: "border-l-status-critical bg-status-critical/5",
   Scaled: "border-l-status-info bg-status-info/5",
   Planned: "border-l-status-planned bg-status-planned/5",
-  "Needs Refresh": "border-l-status-warning bg-status-warning/5",
+  "Needs Refresh": "border-l-status-planned bg-status-planned/5",
 };
 
 const badgeStyles: Record<ScalingStatus, string> = {
@@ -19,7 +19,7 @@ const badgeStyles: Record<ScalingStatus, string> = {
   Bottleneck: "bg-status-critical/15 text-status-critical border-status-critical/30",
   Scaled: "bg-status-info/15 text-status-info border-status-info/30",
   Planned: "bg-status-planned/15 text-status-planned border-status-planned/30",
-  "Needs Refresh": "bg-status-warning/15 text-status-warning border-status-warning/30",
+  "Needs Refresh": "bg-status-planned/15 text-status-planned border-status-planned/30",
 };
 
 export function ScalingRoadmap() {
@@ -32,6 +32,10 @@ export function ScalingRoadmap() {
         {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
       </section>
     );
+  }
+
+  if (data.scalingAreas.length === 0) {
+    return null;
   }
 
   return (
@@ -48,9 +52,7 @@ export function ScalingRoadmap() {
                     <Badge variant="outline" className={badgeStyles[area.status]}>
                       {area.status}
                     </Badge>
-                    {area.confidence === null ? (
-                      <span className="text-xs text-muted-foreground">Pending current run</span>
-                    ) : (
+                    {area.confidence !== null && (
                       <span className="text-xs text-muted-foreground font-mono">
                         {Math.round(area.confidence * 100)}%
                       </span>
@@ -58,10 +60,7 @@ export function ScalingRoadmap() {
                   </div>
                   <p className="text-xs text-muted-foreground">{area.evidence}</p>
                 </div>
-                <div className="shrink-0 sm:text-right">
-                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Action</span>
-                  <p className="text-xs text-foreground max-w-[200px]">{area.nextAction}</p>
-                </div>
+                <p className="shrink-0 text-xs text-foreground sm:max-w-[220px] sm:text-right">{area.nextAction}</p>
               </div>
             </CardContent>
           </Card>

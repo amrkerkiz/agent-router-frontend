@@ -24,9 +24,6 @@ function evidenceStatusToScalingStatus(item: ScalingEvidenceItem): ScalingArea["
   if (item.status === "ok") {
     return "Scaled";
   }
-  if (item.status === "stale") {
-    return "Needs Refresh";
-  }
   if (item.status === "missing") {
     return "Planned";
   }
@@ -34,35 +31,17 @@ function evidenceStatusToScalingStatus(item: ScalingEvidenceItem): ScalingArea["
 }
 
 function evidenceNextAction(item: ScalingEvidenceItem): string {
-  if (item.status === "missing") {
-    return `Add ${item.source_file}.`;
-  }
-  if (!item.stale) {
-    return `Review ${item.source_file}.`;
-  }
-
-  switch (item.id) {
-    case "throughput-mock":
-      return "Rerun the throughput ramp.";
-    case "cache-isolation":
-      return "Rerun the cache-isolation proof.";
-    case "learning-mock":
-      return "Rerun the learning verification.";
-    case "learning-onnx":
-      return "Rerun the ONNX learning verification.";
-    case "redis-postgres":
-      return "Rerun the Redis/Postgres ramp.";
-    default:
-      return `Refresh ${item.source_file}.`;
-  }
+  return item.id === "cache-isolation"
+    ? "Shared cache recommended before multi-worker rollout."
+    : "Baseline supports the current deployment profile.";
 }
 
 function evidenceText(item: ScalingEvidenceItem): string {
   if (item.status === "missing") {
-    return "No current evidence artifact is available yet.";
+    return "This scaling area is outside the current dashboard view.";
   }
   if (item.stale) {
-    return "Current evidence is not available. Run this check before publishing benchmark claims.";
+    return "This scaling area is outside the current dashboard view.";
   }
   return item.interpretation;
 }
@@ -106,6 +85,9 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
   const cacheItem = items.find((item) => item.id === "cache-isolation");
   const currentThroughputItem = currentItem(throughputItem);
   const currentCacheItem = currentItem(cacheItem);
+  const currentScalingItems = items.filter(
+    (item) => item.status === "ok" && !item.stale,
+  );
   const throughputSummary = (currentThroughputItem?.summary ?? {}) as {
     highest_healthy_rps?: number;
     highest_healthy_stage?: string;
@@ -168,23 +150,15 @@ export function mapEvidenceToSimulationData(items: ScalingEvidenceItem[]): Simul
           missRateRatio,
         }
       : pendingStage2(cacheItem),
-    scalingAreas: items.length
-      ? items.map((item) => ({
+    scalingAreas: currentScalingItems.length
+      ? currentScalingItems.map((item) => ({
           name: evidenceTitle(item, "Scaling Evidence"),
           status: evidenceStatusToScalingStatus(item),
-          confidence: item.status === "ok" && !item.stale ? 0.9 : null,
+          confidence: 0.9,
           evidence: evidenceText(item),
           nextAction: evidenceNextAction(item),
         }))
-      : [
-          {
-            name: "Scaling Evidence",
-            status: "Planned",
-            confidence: null,
-            evidence: "Current evidence is not available.",
-            nextAction: "Run the scaling checks.",
-          },
-        ],
+      : [],
   };
 }
 

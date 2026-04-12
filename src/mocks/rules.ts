@@ -8,5 +8,4 @@ export const mockRules: RoutingRule[] = [
   { id: "r-005", rule_type: "tag_any", effect: "prepend", agent_id: "billing-agent", pattern: "billing,payments", priority: 70 },
   { id: "r-006", rule_type: "tag_any", effect: "prepend", agent_id: "sales-agent", pattern: "sales,pricing", priority: 65 },
   { id: "r-007", rule_type: "metadata_equals", effect: "exclusive", agent_id: "onboarding-agent", pattern: "user_type=new", priority: 85 },
-  { id: "r-008", rule_type: "always", effect: "prepend", agent_id: "general-agent", pattern: null, priority: 1 },
 ];

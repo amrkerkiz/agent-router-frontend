@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 const steps = [
   { label: "Task Input", desc: "User submits a natural-language task" },
-  { label: "Rule Matching", desc: "Configured rules can force or prepend agent choices" },
+  { label: "Policy Matching", desc: "Configured policies steer agent selection" },
   { label: "Semantic + Bandit", desc: "Embedding similarity blends with learned LinUCB scores" },
   { label: "Result", desc: "The API returns the chosen agent and alternatives" },
 ];

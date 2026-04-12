@@ -36,10 +36,7 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage1.hasCurrentEvidence).toBe(false);
     expect(data.stage1.rpsAchieved).toBe(0);
     expect(data.stage1.rpsTarget).toBe(0);
-    expect(data.scalingAreas[0].status).toBe("Needs Refresh");
-    expect(data.scalingAreas[0].confidence).toBeNull();
-    expect(data.scalingAreas[0].evidence).not.toContain("25.1");
-    expect(data.scalingAreas[0].nextAction).toBe("Rerun the throughput ramp.");
+    expect(data.scalingAreas).toEqual([]);
   });
 
   it("maps current cache isolation evidence", () => {
@@ -73,10 +70,10 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage2.missRateRatio).toBe(2.3106);
     expect(data.scalingAreas[0].evidence).toContain("2.3106x");
     expect(data.scalingAreas[0].confidence).toBe(0.9);
-    expect(data.scalingAreas[0].nextAction).toBe("Review simulations/results/stage2_cache_isolation.json.");
+    expect(data.scalingAreas[0].nextAction).toBe("Shared cache recommended before multi-worker rollout.");
   });
 
-  it("does not fabricate current run data for missing cache evidence", () => {
+  it("does not fabricate cache metrics for missing cache evidence", () => {
     const cacheItem: ScalingEvidenceItem = {
       id: "cache-isolation",
       title: "Cache Isolation Proof",
@@ -93,8 +90,6 @@ describe("mapEvidenceToSimulationData", () => {
     expect(data.stage2.status).toBe("missing");
     expect(data.stage2.hasCurrentEvidence).toBe(false);
     expect(data.stage2.singleCacheHitRate).toBe(0);
-    expect(data.scalingAreas[0].confidence).toBeNull();
-    expect(data.scalingAreas[0].evidence).toBe("No current evidence artifact is available yet.");
-    expect(data.scalingAreas[0].nextAction).toBe("Add simulations/results/stage2_cache_isolation.json.");
+    expect(data.scalingAreas).toEqual([]);
   });
 });

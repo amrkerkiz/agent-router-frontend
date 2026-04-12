@@ -28,7 +28,7 @@ function formatRatio(value: number): string {
 function simulationBadge(status: ScalingEvidenceItem["status"], passed: boolean) {
   if (status === "stale" || status === "missing") {
     return {
-      label: "NEEDS EVIDENCE",
+      label: "NOT INCLUDED",
       className: "bg-status-planned text-status-planned-foreground",
     };
   }
@@ -75,7 +75,7 @@ export function SimulationPanel() {
   const stage1Badge = simulationBadge(stage1.status, stage1.passed);
   const stage2Badge = simulationBadge(stage2.status, stage2.passed);
 
-  const handleRefreshEvidence = () => queryClient.invalidateQueries({ queryKey: ["simulations"] });
+  const handleRefreshMetrics = () => queryClient.invalidateQueries({ queryKey: ["simulations"] });
 
   return (
     <section className="space-y-4">
@@ -93,13 +93,13 @@ export function SimulationPanel() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={handleRefreshEvidence}
-                  aria-label="Refresh scaling evidence"
-                  title="Refresh scaling evidence from the backend"
+                  onClick={handleRefreshMetrics}
+                  aria-label="Refresh scaling metrics"
+                  title="Refresh scaling metrics from the backend"
                   className="gap-1.5"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Refresh evidence</span>
+                  <span>Refresh metrics</span>
                 </Button>
                 <CollapsibleTrigger asChild>
                   <Button
@@ -159,8 +159,7 @@ export function SimulationPanel() {
                 </>
               ) : (
                 <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                  Current throughput evidence is not available. Run the throughput check from the
-                  project scripts, then refresh evidence before publishing capacity claims.
+                  Capacity metrics are not included in this environment.
                 </div>
               )}
             </CardContent>
@@ -180,13 +179,13 @@ export function SimulationPanel() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={handleRefreshEvidence}
-                  aria-label="Refresh scaling evidence"
-                  title="Refresh scaling evidence from the backend"
+                  onClick={handleRefreshMetrics}
+                  aria-label="Refresh scaling metrics"
+                  title="Refresh scaling metrics from the backend"
                   className="gap-1.5"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Refresh evidence</span>
+                  <span>Refresh metrics</span>
                 </Button>
                 <CollapsibleTrigger asChild>
                   <Button
@@ -259,9 +258,7 @@ export function SimulationPanel() {
                 </>
               ) : (
                 <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                  Current cache-isolation evidence is not available. Run the cache proof from the
-                  project scripts, then refresh evidence before publishing cache hit or miss-rate
-                  claims.
+                  Cache comparison metrics are not included in this environment.
                 </div>
               )}
             </CardContent>

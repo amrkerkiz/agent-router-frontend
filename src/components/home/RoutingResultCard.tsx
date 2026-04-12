@@ -17,6 +17,15 @@ const strategyStyles: Record<RoutingStrategy, string> = {
   cache_hit: "bg-primary/10 text-primary border-primary/30",
 };
 
+const strategyLabels: Record<RoutingStrategy, string> = {
+  combined: "Balanced routing",
+  semantic_only: "Semantic match",
+  bandit_only: "Learning signal",
+  rule_exclusive: "Policy match",
+  rule_prepend: "Policy boost",
+  cache_hit: "Cached route",
+};
+
 export function RoutingResultCard({ result }: RoutingResultCardProps) {
   const [expanded, setExpanded] = useState(false);
   const {
@@ -42,7 +51,7 @@ export function RoutingResultCard({ result }: RoutingResultCardProps) {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${strategyStyles[routing_strategy]}`}>
-              {routing_strategy.replace("_", " ")}
+              {strategyLabels[routing_strategy]}
             </Badge>
             <span className="text-sm text-muted-foreground">→</span>
             <span className="font-semibold text-foreground text-sm">{primary.agent_name}</span>
